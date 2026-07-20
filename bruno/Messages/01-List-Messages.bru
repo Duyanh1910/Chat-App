@@ -1,0 +1,25 @@
+meta {
+  name: List Messages
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages?limit=30
+  body: none
+  auth: none
+}
+
+assert {
+  $res.status: 200
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.nextCursor) {
+    bru.setVar("messageCursor", res.body.nextCursor);
+  }
+}
+
+docs {
+  Returns the newest message page in chronological order and stores nextCursor. Pass that value as cursor to load the next older page. Non-participants receive 404.
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Logout
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/logout
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  $res.status: 204
+}
+
+docs {
+  Revokes the current server-side session, removes its cookie, and disconnects its SignalR connections. Run this request last.
+}

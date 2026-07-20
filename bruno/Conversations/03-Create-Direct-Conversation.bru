@@ -1,0 +1,35 @@
+meta {
+  name: Create Direct Conversation
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/conversations
+  body: json
+  auth: none
+}
+
+headers {
+  content-type: application/json
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "type": "Direct",
+    "participantIds": [
+      "{{participantId}}"
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 201 && res.body?.id) {
+    bru.setVar("conversationId", res.body.id);
+  }
+}
+
+assert {
+  $res.status: 201
+}

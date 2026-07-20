@@ -1,0 +1,45 @@
+# .NET build output
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+*.trx
+coverage/
+coverage.*
+
+# IDE and editor state
+.idea/
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Runtime files
+**/Storage/Uploads/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.json
+appsettings.*.Local.json
+
+# Bruno local state and secrets
+bruno/.env
+bruno/.bru/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+#Query
+Query.sql
+

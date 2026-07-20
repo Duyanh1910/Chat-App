@@ -1,0 +1,19 @@
+meta {
+  name: Download Attachment
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/attachments/{{attachmentId}}
+  body: none
+  auth: none
+}
+
+assert {
+  $res.status: 200
+}
+
+docs {
+  Streams the protected attachment. Non-participants receive 404.
+}

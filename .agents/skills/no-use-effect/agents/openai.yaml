@@ -1,0 +1,4 @@
+interface:
+  display_name: "No useEffect"
+  short_description: "Repository rule banning direct useEffect"
+  default_prompt: "Use $no-use-effect to enforce the repository rule against direct useEffect in React component code."

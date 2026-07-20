@@ -1,0 +1,23 @@
+meta {
+  name: Leave Conversation
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/participants/me
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+query {
+  transferOwnershipToUserId: {{participantId}}
+}
+
+assert {
+  $res.status: 204
+}

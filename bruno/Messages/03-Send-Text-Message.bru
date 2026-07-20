@@ -1,0 +1,34 @@
+meta {
+  name: Send Text Message
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: multipart-form
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:multipart-form {
+  content: Hello from Bruno
+}
+
+script:post-response {
+  if (res.status === 201 && res.body?.id) {
+    bru.setVar("messageId", res.body.id);
+  }
+}
+
+assert {
+  $res.status: 201
+}
+
+
+docs {
+  Sends a normal text message.
+}

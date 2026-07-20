@@ -1,0 +1,187 @@
+@baseUrl = http://localhost:5062
+@email = user@example.com
+@password = ChangeThisPassword123!
+@participantId = 22222222-2222-2222-2222-222222222222
+@participantId2 = 66666666-6666-6666-6666-666666666666
+@conversationId = 33333333-3333-3333-3333-333333333333
+@messageId = 44444444-4444-4444-4444-444444444444
+@attachmentId = 55555555-5555-5555-5555-555555555555
+
+### Login (the HTTP client keeps the returned HttpOnly cookie)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "rememberMe": false
+}
+
+### Get the current authenticated session
+GET {{baseUrl}}/api/auth/session
+
+### Search users for the conversation member picker
+GET {{baseUrl}}/api/users?search=&page=1&pageSize=10
+
+### List conversations for the authenticated user
+GET {{baseUrl}}/api/conversations
+
+### Get a conversation by id
+GET {{baseUrl}}/api/conversations/{{conversationId}}
+
+### Get the CSRF token required by the multipart send-message endpoint
+GET {{baseUrl}}/api/auth/csrf-token
+
+> {% client.global.set("csrfToken", response.body.requestToken); %}
+
+### Change a group participant role; use Owner to transfer ownership
+PATCH {{baseUrl}}/api/conversations/{{conversationId}}/participants/{{participantId}}/role
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "role": "Admin"
+}
+
+### Rename a group conversation (owner or admin)
+PATCH {{baseUrl}}/api/conversations/{{conversationId}}
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "name": "Platform team"
+}
+
+### Add a member to a group conversation (owner or admin)
+POST {{baseUrl}}/api/conversations/{{conversationId}}/participants
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "userId": "{{participantId2}}"
+}
+
+### Mark the conversation as read through its latest message
+PUT {{baseUrl}}/api/conversations/{{conversationId}}/read
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Remove a member from a group conversation
+DELETE {{baseUrl}}/api/conversations/{{conversationId}}/participants/{{participantId2}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Leave a conversation; a group owner supplies a new owner in the query string
+DELETE {{baseUrl}}/api/conversations/{{conversationId}}/participants/me?transferOwnershipToUserId={{participantId}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Delete a group conversation (owner only)
+DELETE {{baseUrl}}/api/conversations/{{conversationId}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Send a text message
+POST {{baseUrl}}/api/conversations/{{conversationId}}/messages
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=ChatAppBoundary
+
+--ChatAppBoundary
+Content-Disposition: form-data; name="content"
+
+Hello from the HTTP client
+--ChatAppBoundary--
+
+### Reply to an existing message
+POST {{baseUrl}}/api/conversations/{{conversationId}}/messages
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=ChatAppBoundary
+
+--ChatAppBoundary
+Content-Disposition: form-data; name="content"
+
+This is a reply.
+--ChatAppBoundary
+Content-Disposition: form-data; name="replyToMessageId"
+
+{{messageId}}
+--ChatAppBoundary--
+
+### Send a message with a text attachment
+POST {{baseUrl}}/api/conversations/{{conversationId}}/messages
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=ChatAppBoundary
+
+--ChatAppBoundary
+Content-Disposition: form-data; name="content"
+
+Please see the attached file.
+--ChatAppBoundary
+Content-Disposition: form-data; name="attachments"; filename="sample-attachment.txt"
+Content-Type: text/plain
+
+< ./sample-attachment.txt
+--ChatAppBoundary--
+
+### List the newest message page; pass nextCursor as cursor to load older messages
+GET {{baseUrl}}/api/conversations/{{conversationId}}/messages?limit=30
+
+### List the next older message page
+GET {{baseUrl}}/api/conversations/{{conversationId}}/messages?limit=30&cursor={{messageCursor}}
+
+### Get one message (returns 404 when the user is not a participant)
+GET {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}
+
+### Download a protected attachment
+GET {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/attachments/{{attachmentId}}
+
+### Add a reaction (supported: 👍 ❤️ 😂 😮 😢 🎉)
+PUT {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/reactions/👍
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Remove a reaction
+DELETE {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/reactions/👍
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Create a direct conversation
+POST {{baseUrl}}/api/conversations
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "type": "Direct",
+  "participantIds": [
+    "{{participantId}}"
+  ]
+}
+
+### Create a group conversation
+POST {{baseUrl}}/api/conversations
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "type": "Group",
+  "name": "Backend team",
+  "participantIds": [
+    "{{participantId}}",
+    "{{participantId2}}"
+  ]
+}
+
+### Validation error: a group conversation requires a name
+POST {{baseUrl}}/api/conversations
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "type": "Group",
+  "participantIds": [
+    "{{participantId}}"
+  ]
+}
+
+### Logout and revoke the current session
+POST {{baseUrl}}/api/auth/logout
+X-CSRF-TOKEN: {{csrfToken}}
+
+### SignalR
+# Hub URL: {{baseUrl}}/hubs/chat
+# Client method after connecting: JoinConversation(conversationId)
+# Server events: MessageReceived(message), ReactionUpdated(update)

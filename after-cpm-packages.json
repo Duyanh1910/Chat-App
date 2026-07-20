@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "parameters": "",
+  "projects": [
+    {
+      "path": "/home/dy/Code/ChatApp/src/ChatApp.Domain/ChatApp.Domain.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0"
+        }
+      ]
+    },
+    {
+      "path": "/home/dy/Code/ChatApp/src/ChatApp.Application/ChatApp.Application.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0",
+          "topLevelPackages": [
+            {
+              "id": "FastEndpoints",
+              "requestedVersion": "8.3.0-beta.15",
+              "resolvedVersion": "8.3.0-beta.15"
+            },
+            {
+              "id": "Microsoft.EntityFrameworkCore",
+              "requestedVersion": "10.0.10",
+              "resolvedVersion": "10.0.10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/dy/Code/ChatApp/src/ChatApp.Infrastructure/ChatApp.Infrastructure.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0",
+          "topLevelPackages": [
+            {
+              "id": "Microsoft.EntityFrameworkCore",
+              "requestedVersion": "10.0.10",
+              "resolvedVersion": "10.0.10"
+            },
+            {
+              "id": "Npgsql.EntityFrameworkCore.PostgreSQL",
+              "requestedVersion": "10.0.3",
+              "resolvedVersion": "10.0.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/dy/Code/ChatApp/src/ChatApp.WebApi/ChatApp.WebApi.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0",
+          "topLevelPackages": [
+            {
+              "id": "FastEndpoints",
+              "requestedVersion": "8.3.0-beta.15",
+              "resolvedVersion": "8.3.0-beta.15"
+            },
+            {
+              "id": "Microsoft.AspNetCore.OpenApi",
+              "requestedVersion": "10.0.9",
+              "resolvedVersion": "10.0.9"
+            },
+            {
+              "id": "Microsoft.EntityFrameworkCore.Design",
+              "requestedVersion": "10.0.0",
+              "resolvedVersion": "10.0.0"
+            },
+            {
+              "id": "Microsoft.OpenApi",
+              "requestedVersion": "2.7.5",
+              "resolvedVersion": "2.7.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/dy/Code/ChatApp/tests/ChatApp.Application.UnitTests/ChatApp.Application.UnitTests.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0",
+          "topLevelPackages": [
+            {
+              "id": "coverlet.collector",
+              "requestedVersion": "6.0.4",
+              "resolvedVersion": "6.0.4"
+            },
+            {
+              "id": "FastEndpoints",
+              "requestedVersion": "8.3.0-beta.15",
+              "resolvedVersion": "8.3.0-beta.15"
+            },
+            {
+              "id": "Microsoft.NET.Test.Sdk",
+              "requestedVersion": "17.14.1",
+              "resolvedVersion": "17.14.1"
+            },
+            {
+              "id": "xunit",
+              "requestedVersion": "2.9.3",
+              "resolvedVersion": "2.9.3"
+            },
+            {
+              "id": "xunit.runner.visualstudio",
+              "requestedVersion": "3.1.4",
+              "resolvedVersion": "3.1.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/dy/Code/ChatApp/tests/ChatApp.Domain.UnitTests/ChatApp.Domain.UnitTests.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0",
+          "topLevelPackages": [
+            {
+              "id": "coverlet.collector",
+              "requestedVersion": "6.0.4",
+              "resolvedVersion": "6.0.4"
+            },
+            {
+              "id": "FastEndpoints",
+              "requestedVersion": "8.3.0-beta.15",
+              "resolvedVersion": "8.3.0-beta.15"
+            },
+            {
+              "id": "Microsoft.NET.Test.Sdk",
+              "requestedVersion": "17.14.1",
+              "resolvedVersion": "17.14.1"
+            },
+            {
+              "id": "xunit",
+              "requestedVersion": "2.9.3",
+              "resolvedVersion": "2.9.3"
+            },
+            {
+              "id": "xunit.runner.visualstudio",
+              "requestedVersion": "3.1.4",
+              "resolvedVersion": "3.1.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/home/dy/Code/ChatApp/tests/ChatApp.Api.IntegrationTests/ChatApp.Api.IntegrationTests.csproj",
+      "frameworks": [
+        {
+          "framework": "net10.0",
+          "topLevelPackages": [
+            {
+              "id": "coverlet.collector",
+              "requestedVersion": "6.0.4",
+              "resolvedVersion": "6.0.4"
+            },
+            {
+              "id": "FastEndpoints",
+              "requestedVersion": "8.3.0-beta.15",
+              "resolvedVersion": "8.3.0-beta.15"
+            },
+            {
+              "id": "Microsoft.NET.Test.Sdk",
+              "requestedVersion": "17.14.1",
+              "resolvedVersion": "17.14.1"
+            },
+            {
+              "id": "xunit",
+              "requestedVersion": "2.9.3",
+              "resolvedVersion": "2.9.3"
+            },
+            {
+              "id": "xunit.runner.visualstudio",
+              "requestedVersion": "3.1.4",
+              "resolvedVersion": "3.1.4"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

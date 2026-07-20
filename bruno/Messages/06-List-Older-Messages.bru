@@ -1,0 +1,25 @@
+meta {
+  name: List Older Messages
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages?limit=30&cursor={{messageCursor}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.nextCursor) {
+    bru.setVar("messageCursor", res.body.nextCursor);
+  }
+}
+
+assert {
+  $res.status: 200
+}
+
+docs {
+  Loads the next older message page using the opaque composite cursor saved by List Messages.
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Mark Conversation Read
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/read
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  $res.status: 200
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Get Message
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}
+  body: none
+  auth: none
+}
+
+assert {
+  $res.status: 200
+}
+
+docs {
+  Returns 404 when either the message does not exist or the authenticated user is not a participant.
+}

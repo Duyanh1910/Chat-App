@@ -1,0 +1,25 @@
+meta {
+  name: Get CSRF Token
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/auth/csrf-token
+  body: none
+  auth: none
+}
+
+assert {
+  $res.status: 200
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.requestToken) {
+    bru.setVar("csrfToken", res.body.requestToken);
+  }
+}
+
+docs {
+  Gets the anti-forgery request token required by create, send, reaction, and logout requests.
+}

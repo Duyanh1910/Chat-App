@@ -1,0 +1,38 @@
+meta {
+  name: Send Message With Attachment
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: multipart-form
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:multipart-form {
+  content: Please see the attached file.
+  attachments: @file(files/sample-attachment.txt) @contentType(text/plain)
+}
+
+script:post-response {
+  if (res.status === 201 && res.body?.id) {
+    bru.setVar("messageId", res.body.id);
+  }
+
+  if (res.status === 201 && res.body?.attachments?.length) {
+    bru.setVar("attachmentId", res.body.attachments[0].id);
+  }
+}
+
+assert {
+  $res.status: 201
+}
+
+docs {
+  The API permits up to ten attachments. Each file must be smaller than 10 MiB and pass MIME, extension, and signature validation.
+}

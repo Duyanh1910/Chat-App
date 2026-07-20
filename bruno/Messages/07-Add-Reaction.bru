@@ -1,0 +1,23 @@
+meta {
+  name: Add Reaction
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/reactions/{{emoji}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  $res.status: 200
+}
+
+docs {
+  Idempotently adds one of: 👍 ❤️ 😂 😮 😢 🎉 for the current user.
+}

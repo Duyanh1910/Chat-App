@@ -1,0 +1,19 @@
+meta {
+  name: Remove Group Member
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/participants/{{participantId2}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  $res.status: 204
+}
