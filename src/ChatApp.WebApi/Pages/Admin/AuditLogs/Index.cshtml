@@ -1,0 +1,185 @@
+@page "/admin/audit-logs"
+@model ChatApp.WebApi.Pages.Admin.AuditLogs.IndexModel
+@using ChatApp.Domain.Enums
+@{
+    ViewData["Title"] = "Audit log";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Quản trị hệ thống</p>
+        <h1>Audit log</h1>
+        <p>Theo dõi các thay đổi dữ liệu và truy vết người thực hiện.</p>
+    </div>
+</section>
+
+<section class="panel filter-panel" aria-labelledby="filter-heading">
+    <div class="panel-heading">
+        <div>
+            <h2 id="filter-heading">Bộ lọc</h2>
+            <p>Thời gian nhập theo múi giờ UTC.</p>
+        </div>
+        <a class="button button-ghost" asp-page="./Index">Xóa bộ lọc</a>
+    </div>
+
+    <form method="get" class="filter-grid">
+        <div class="field">
+            <label asp-for="Username">Tên người dùng</label>
+            <input asp-for="Username" placeholder="Tìm gần đúng" />
+            <span asp-validation-for="Username"></span>
+        </div>
+        <div class="field">
+            <label asp-for="UserId">User ID</label>
+            <input asp-for="UserId" placeholder="00000000-0000-..." />
+            <span asp-validation-for="UserId"></span>
+        </div>
+        <div class="field">
+            <label asp-for="EventType">Sự kiện</label>
+            <select asp-for="EventType">
+                <option value="">Tất cả</option>
+                @foreach (var eventType in Enum.GetValues<EventType>())
+                {
+                    <option value="@eventType">@eventType</option>
+                }
+            </select>
+            <span asp-validation-for="EventType"></span>
+        </div>
+        <div class="field">
+            <label asp-for="AuditableType">Loại entity</label>
+            <input asp-for="AuditableType" placeholder="Message, User, ..." />
+            <span asp-validation-for="AuditableType"></span>
+        </div>
+        <div class="field">
+            <label asp-for="AuditableId">Entity ID</label>
+            <input asp-for="AuditableId" placeholder="Yêu cầu loại entity" />
+            <span asp-validation-for="AuditableId"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Action">Action</label>
+            <input asp-for="Action" placeholder="Tên endpoint chính xác" />
+            <span asp-validation-for="Action"></span>
+        </div>
+        <div class="field">
+            <label asp-for="TraceId">Trace ID</label>
+            <input asp-for="TraceId" placeholder="Trace chính xác" />
+            <span asp-validation-for="TraceId"></span>
+        </div>
+        <div class="field">
+            <label asp-for="From">Từ thời điểm (UTC)</label>
+            <input asp-for="From" type="datetime-local" />
+            <span asp-validation-for="From"></span>
+        </div>
+        <div class="field">
+            <label asp-for="To">Đến thời điểm (UTC)</label>
+            <input asp-for="To" type="datetime-local" />
+            <span asp-validation-for="To"></span>
+        </div>
+        <div class="field field-compact">
+            <label asp-for="Limit">Số dòng</label>
+            <select asp-for="Limit">
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <span asp-validation-for="Limit"></span>
+        </div>
+        <div class="filter-actions">
+            <button class="button button-primary" type="submit">Áp dụng bộ lọc</button>
+        </div>
+    </form>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+</section>
+
+@if (Model.AuditLogs is not null)
+{
+    <section class="panel" aria-labelledby="results-heading">
+        <div class="panel-heading">
+            <div>
+                <h2 id="results-heading">Kết quả</h2>
+                <p>
+                    Hiển thị @Model.FirstItemNumber–@Model.LastItemNumber trong tổng số
+                    <strong>@Model.AuditLogs.Total</strong> bản ghi.
+                </p>
+            </div>
+        </div>
+
+        @if (Model.AuditLogs.Items.Count == 0)
+        {
+            <div class="empty-state">
+                <h3>Không tìm thấy audit log</h3>
+                <p>Hãy thay đổi hoặc xóa bớt điều kiện lọc.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Sự kiện</th>
+                        <th>Người thực hiện</th>
+                        <th>Entity</th>
+                        <th>Action</th>
+                        <th>Trace</th>
+                        <th><span class="sr-only">Thao tác</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.AuditLogs.Items)
+                    {
+                        <tr>
+                            <td class="nowrap">@IndexModel.FormatUtc(item.CreatedAt)</td>
+                            <td><span class="event event-@item.Event.ToLowerInvariant()">@item.Event</span></td>
+                            <td>
+                                <strong>@(item.Username ?? "Ẩn danh")</strong>
+                                @if (item.UserId.HasValue)
+                                {
+                                    <small>@item.UserId</small>
+                                }
+                            </td>
+                            <td>
+                                <strong>@item.AuditableType</strong>
+                                @if (item.AuditableId.HasValue)
+                                {
+                                    <small>@item.AuditableId</small>
+                                }
+                            </td>
+                            <td><code title="@item.Action">@IndexModel.Shorten(item.Action, 24)</code></td>
+                            <td><code title="@item.TraceId">@IndexModel.Shorten(item.TraceId)</code></td>
+                            <td>
+                                <a class="detail-link" asp-page="./Detail" asp-route-id="@item.Id">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <nav class="pagination" aria-label="Phân trang audit log">
+            @if (Model.HasPreviousPage)
+            {
+                <a class="button button-ghost"
+                   asp-page="./Index"
+                   asp-all-route-data="@Model.GetRouteValues(Model.PreviousOffset)">Trang trước</a>
+            }
+            else
+            {
+                <span class="button button-disabled" aria-disabled="true">Trang trước</span>
+            }
+
+            @if (Model.HasNextPage)
+            {
+                <a class="button button-ghost"
+                   asp-page="./Index"
+                   asp-all-route-data="@Model.GetRouteValues(Model.NextOffset)">Trang sau</a>
+            }
+            else
+            {
+                <span class="button button-disabled" aria-disabled="true">Trang sau</span>
+            }
+        </nav>
+    </section>
+}

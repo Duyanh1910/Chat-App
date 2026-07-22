@@ -85,6 +85,7 @@ try
     });
     builder.Services.AddExceptionHandler<ApiExceptionHandler>();
     builder.Services.AddProblemDetails();
+    builder.Services.AddRazorPages();
     builder.Services.AddHealthChecks()
         .AddCheck<HealthCheckEndpoint>("database");
     builder.Services.AddOpenApi();
@@ -113,7 +114,8 @@ try
     app.UseAuthorization();
     app.UseAntiforgeryFE();
     app.UseMiddleware<AuditLogMiddleware>();
-    // app.MapRazorPages();
+
+    app.UseStaticFiles();
 
     var webDistPath = Path.GetFullPath(
         Path.Combine(app.Environment.ContentRootPath, "..", "..", "web", "dist"));
@@ -143,6 +145,7 @@ try
     {
         options.CloseOnAuthenticationExpiration = true;
     });
+    app.MapRazorPages();
 
     if (Directory.Exists(webDistPath))
     {

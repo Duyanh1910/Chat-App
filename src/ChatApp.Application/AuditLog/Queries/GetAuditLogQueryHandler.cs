@@ -1,16 +1,30 @@
 using ChatApp.Application.Common.Interfaces;
+using ChatApp.Application.Authorization;
+using ChatApp.Application.Common.Exceptions;
+using ChatApp.Domain.Entities;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChatApp.Application.AuditLog.Queries;
 
-public sealed class GetAuditLogQueryHandler(IApplicationDbContext db)
+public sealed class GetAuditLogQueryHandler(
+    IApplicationDbContext db,
+    IUserRoleService userRoleService)
     : ICommandHandler<GetAuditLogQuery, GetAuditLogsResult>
 {
     public async Task<GetAuditLogsResult> ExecuteAsync(
         GetAuditLogQuery command,
         CancellationToken cancellationToken)
     {
+        var isAdmin = await userRoleService.IsInRoleAsync(
+            command.RequestingUserId,
+            Role.AdminName,
+            cancellationToken);
+        if (!isAdmin)
+        {
+            throw new ForbiddenOperationException("Only system administrators can view audit logs.");
+        }
+
         var query = db.AuditLogs.AsNoTracking();
 
         if (command.UserId is { } userId)

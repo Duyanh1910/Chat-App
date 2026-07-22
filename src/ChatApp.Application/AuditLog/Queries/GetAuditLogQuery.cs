@@ -4,6 +4,7 @@ using FastEndpoints;
 namespace ChatApp.Application.AuditLog.Queries;
 
 public sealed record GetAuditLogQuery(
+    Guid RequestingUserId,
     Guid? UserId,
     string? Username,
     EventType? EventType,

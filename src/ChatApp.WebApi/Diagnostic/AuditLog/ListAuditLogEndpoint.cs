@@ -1,4 +1,5 @@
 using ChatApp.Application.AuditLog.Queries;
+using ChatApp.WebApi.Authentication;
 using FastEndpoints;
 
 namespace ChatApp.WebApi.Diagnostic.AuditLog;
@@ -24,7 +25,14 @@ public sealed class ListAuditLogEndpoint : Endpoint<ListAuditLogRequest, GetAudi
         ListAuditLogRequest request,
         CancellationToken cancellationToken)
     {
+        if (!HttpContext.User.TryGetUserId(out var requestingUserId))
+        {
+            await Send.UnauthorizedAsync(cancellationToken);
+            return;
+        }
+
         var result = await new GetAuditLogQuery(
+                requestingUserId,
                 request.UserId,
                 request.Username,
                 request.EventType,

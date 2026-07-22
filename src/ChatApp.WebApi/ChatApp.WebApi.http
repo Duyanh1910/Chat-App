@@ -196,6 +196,10 @@ GET {{baseUrl}}/api/audit-logs?userId={{participantId}}&username=an&eventType=Mo
 ### Admin: get full audit log details including the actor username
 GET {{baseUrl}}/api/audit-logs/{{auditLogId}}
 
+### Admin Razor UI (open in a browser after logging in with a system Admin account)
+# {{baseUrl}}/admin/audit-logs
+# {{baseUrl}}/admin/audit-logs/{{auditLogId}}
+
 ### Logout and revoke the current session
 POST {{baseUrl}}/api/auth/logout
 X-CSRF-TOKEN: {{csrfToken}}

@@ -1,6 +1,7 @@
 using ChatApp.Application.AuditLog.Queries;
 using ChatApp.Application.Authentication.Commands.Login;
 using ChatApp.Application.Authorization;
+using ChatApp.Application.Common.Exceptions;
 using ChatApp.Application.Conversations.Commands.DestroyConversation;
 using ChatApp.Application.Conversations.Commands.TransferConversationRole;
 using ChatApp.Application.Conversations.Queries.GetConversations;
@@ -121,6 +122,7 @@ public sealed class RoleBasedAccessControlTests
     public async Task AuditQueries_FilterByActor_AndReturnUsernameInListAndDetail()
     {
         await using var db = CreateDbContext();
+        var (admin, roleService) = await AddAdminAsync(db);
         var actor = new User("DemoActor", "actor@example.com", "hash");
         var auditLog = new AuditLogEntity(
             actor.Id,
@@ -140,8 +142,9 @@ public sealed class RoleBasedAccessControlTests
         db.AuditLogs.Add(auditLog);
         await db.SaveChangesAsync(CancellationToken.None);
 
-        var list = await new GetAuditLogQueryHandler(db).ExecuteAsync(
+        var list = await new GetAuditLogQueryHandler(db, roleService).ExecuteAsync(
             new GetAuditLogQuery(
+                admin.Id,
                 actor.Id,
                 "actor",
                 EventType.Modified,
@@ -154,14 +157,46 @@ public sealed class RoleBasedAccessControlTests
                 20,
                 0),
             CancellationToken.None);
-        var detail = await new GetAuditLogByIdQueryHandler(db).ExecuteAsync(
-            new GetAuditLogByIdQuery(auditLog.Id),
+        var detail = await new GetAuditLogByIdQueryHandler(db, roleService).ExecuteAsync(
+            new GetAuditLogByIdQuery(admin.Id, auditLog.Id),
             CancellationToken.None);
 
         var item = Assert.Single(list.Items);
         Assert.Equal(actor.Username, item.Username);
         Assert.NotNull(detail);
         Assert.Equal(actor.Username, detail.Username);
+    }
+
+    [Fact]
+    public async Task AuditQueries_RejectNonAdminUsers_InApplicationLayer()
+    {
+        await using var db = CreateDbContext();
+        var user = new User("member", "member@example.com", "hash");
+        db.Users.Add(user);
+        await db.SaveChangesAsync(CancellationToken.None);
+        var roleService = new UserRoleService(db);
+
+        var listHandler = new GetAuditLogQueryHandler(db, roleService);
+        var detailHandler = new GetAuditLogByIdQueryHandler(db, roleService);
+
+        await Assert.ThrowsAsync<ForbiddenOperationException>(() => listHandler.ExecuteAsync(
+            new GetAuditLogQuery(
+                user.Id,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                20,
+                0),
+            CancellationToken.None));
+        await Assert.ThrowsAsync<ForbiddenOperationException>(() => detailHandler.ExecuteAsync(
+            new GetAuditLogByIdQuery(user.Id, Guid.NewGuid()),
+            CancellationToken.None));
     }
 
     private static ApplicationDbContext CreateDbContext()

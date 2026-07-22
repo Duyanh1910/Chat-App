@@ -1,3 +1,4 @@
+using ChatApp.Application.AuditLog.Queries;
 using ChatApp.Application.Authentication.Services;
 using ChatApp.Application.Authorization;
 using ChatApp.Application.Common.Interfaces;
@@ -15,6 +16,8 @@ public static class DependencyInjection
         services.AddScoped<IUserRoleService, UserRoleService>();
         services.AddScoped<IConversationAccessService, ConversationAccessService>();
         services.AddScoped<IEmailSender, EmailSenderService>();
+        services.AddScoped<GetAuditLogQueryHandler>();
+        services.AddScoped<GetAuditLogByIdQueryHandler>();
 
         return services;
     }

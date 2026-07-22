@@ -1,0 +1,52 @@
+@page "/admin/audit-logs/{id:guid}"
+@model ChatApp.WebApi.Pages.Admin.AuditLogs.DetailModel
+@{
+    ViewData["Title"] = "Chi tiết audit log";
+}
+
+<section class="page-heading detail-heading">
+    <div>
+        <a class="back-link" asp-page="./Index">← Quay lại danh sách</a>
+        <p class="eyebrow">Audit log</p>
+        <h1>Chi tiết thay đổi</h1>
+        <p class="identifier">@Model.AuditLog.Id</p>
+    </div>
+    <span class="event event-@Model.AuditLog.Event.ToLowerInvariant()">@Model.AuditLog.Event</span>
+</section>
+
+<section class="detail-grid" aria-label="Thông tin audit log">
+    <article class="panel detail-card">
+        <h2>Sự kiện</h2>
+        <dl>
+            <div><dt>Thời gian</dt><dd>@DetailModel.FormatUtc(Model.AuditLog.CreatedAt)</dd></div>
+            <div><dt>Action</dt><dd><code>@Model.AuditLog.Action</code></dd></div>
+            <div><dt>Entity</dt><dd>@Model.AuditLog.AuditableType</dd></div>
+            <div><dt>Entity ID</dt><dd>@(Model.AuditLog.AuditableId?.ToString() ?? "—")</dd></div>
+            <div><dt>Trace ID</dt><dd><code>@Model.AuditLog.TraceId</code></dd></div>
+            <div><dt>Git SHA-1</dt><dd><code>@Model.AuditLog.GitSha1</code></dd></div>
+        </dl>
+    </article>
+
+    <article class="panel detail-card">
+        <h2>Người thực hiện &amp; request</h2>
+        <dl>
+            <div><dt>Username</dt><dd>@(Model.AuditLog.Username ?? "Ẩn danh")</dd></div>
+            <div><dt>User ID</dt><dd>@(Model.AuditLog.UserId?.ToString() ?? "—")</dd></div>
+            <div><dt>User type</dt><dd>@Model.AuditLog.UserType</dd></div>
+            <div><dt>Địa chỉ IP</dt><dd><code>@Model.AuditLog.IpAddress</code></dd></div>
+            <div><dt>URL</dt><dd class="breakable"><code>@Model.AuditLog.Url</code></dd></div>
+            <div><dt>User agent</dt><dd class="breakable">@Model.AuditLog.UserAgent</dd></div>
+        </dl>
+    </article>
+</section>
+
+<section class="values-grid" aria-label="Giá trị thay đổi">
+    <article class="panel values-card">
+        <h2>Giá trị cũ</h2>
+        <pre><code>@Model.OldValues</code></pre>
+    </article>
+    <article class="panel values-card">
+        <h2>Giá trị mới</h2>
+        <pre><code>@Model.NewValues</code></pre>
+    </article>
+</section>
