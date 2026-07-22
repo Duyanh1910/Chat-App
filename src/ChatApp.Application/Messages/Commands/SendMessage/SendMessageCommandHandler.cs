@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ChatApp.Application.Messages.Commands.SendMessage;
 
-public sealed class SendMessageCommandHandler(
+public sealed partial class SendMessageCommandHandler(
     IApplicationDbContext db,
     IConversationAccessService conversationAccess,
     IFileStorage fileStorage,
@@ -126,10 +126,7 @@ public sealed class SendMessageCommandHandler(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(
-                exception,
-                "Message {MessageId} was saved but its realtime notification failed",
-                message.Id);
+            LogRealtimeNotificationFailed(logger, exception, message.Id);
         }
 
         return result;
@@ -159,11 +156,26 @@ public sealed class SendMessageCommandHandler(
             }
             catch (Exception exception)
             {
-                logger.LogError(
-                    exception,
-                    "Failed to clean up stored file {StorageKey}",
-                    storageKey);
+                LogStoredFileCleanupFailed(logger, exception, storageKey);
             }
         }
     }
+
+    [LoggerMessage(
+        EventId = 2102,
+        Level = LogLevel.Warning,
+        Message = "Message {MessageId} was saved but its realtime notification failed")]
+    private static partial void LogRealtimeNotificationFailed(
+        ILogger logger,
+        Exception exception,
+        Guid messageId);
+
+    [LoggerMessage(
+        EventId = 2103,
+        Level = LogLevel.Error,
+        Message = "Failed to clean up stored file {StorageKey}")]
+    private static partial void LogStoredFileCleanupFailed(
+        ILogger logger,
+        Exception exception,
+        string storageKey);
 }

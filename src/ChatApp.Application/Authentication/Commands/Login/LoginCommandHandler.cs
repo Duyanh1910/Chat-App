@@ -16,6 +16,8 @@ public sealed class LoginCommandHandler(
     {
         var normalizedEmail = command.Email.Trim().ToLowerInvariant();
         var user = await db.Users
+            .Include(candidate => candidate.UserRoles)
+            .ThenInclude(userRole => userRole.Role)
             .SingleOrDefaultAsync(
                 candidate => candidate.Email == normalizedEmail,
                 cancellationToken);
@@ -34,6 +36,10 @@ public sealed class LoginCommandHandler(
             user.Id,
             user.Username,
             user.Email,
+            user.UserRoles
+                .Select(userRole => userRole.Role.Name)
+                .Order(StringComparer.Ordinal)
+                .ToArray(),
             session.ExpiresAt);
     }
 }

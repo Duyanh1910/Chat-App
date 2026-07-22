@@ -4,4 +4,5 @@ public sealed record GetCurrentSessionResult(
     Guid UserId,
     string Username,
     string Email,
+    IReadOnlyCollection<string> Roles,
     DateTimeOffset ExpiresAt);

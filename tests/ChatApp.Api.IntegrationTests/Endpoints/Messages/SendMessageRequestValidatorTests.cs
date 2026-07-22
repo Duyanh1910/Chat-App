@@ -128,7 +128,7 @@ public sealed class SendMessageRequestValidatorTests
         };
     }
 
-    private static IFormFile CreateFile(
+    private static FormFile CreateFile(
         byte[] content,
         string fileName,
         string contentType)

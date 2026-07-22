@@ -1,0 +1,18 @@
+using ChatApp.Domain.Enums;
+using FastEndpoints;
+
+namespace ChatApp.Application.AuditLog.Queries;
+
+public sealed record GetAuditLogQuery(
+    Guid? UserId,
+    string? Username,
+    EventType? EventType,
+    string? AuditableType,
+    Guid? AuditableId,
+    string? Action,
+    string? TraceId,
+    DateTimeOffset? From,
+    DateTimeOffset? To,
+    int Limit,
+    int Offset)
+    : ICommand<GetAuditLogsResult>;

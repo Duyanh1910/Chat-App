@@ -1,3 +1,4 @@
+using System.Globalization;
 using ChatApp.Application.Messages.Services;
 
 namespace ChatApp.Infrastructure.Files;
@@ -26,9 +27,9 @@ public sealed class LocalFileStorage : IFileStorage
 
         var now = DateTimeOffset.UtcNow;
         var storageKey = Path.Combine(
-                now.ToString("yyyy"),
-                now.ToString("MM"),
-                now.ToString("dd"),
+                now.ToString("yyyy", CultureInfo.InvariantCulture),
+                now.ToString("MM", CultureInfo.InvariantCulture),
+                now.ToString("dd", CultureInfo.InvariantCulture),
                 $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}")
             .Replace(Path.DirectorySeparatorChar, '/');
         var filePath = ResolvePath(storageKey);

@@ -1,0 +1,12 @@
+# FastEndpoints and ICommandHandler expose the concise parameter names `req` and `ct`.
+# Implementations use descriptive names without changing their public behavior.
+[*.cs]
+dotnet_diagnostic.CA1725.severity = none
+
+# Given_When_Then-style names are intentional in test code.
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+# EF Core migrations are generated artifacts and should not be hand-optimized.
+[src/ChatApp.Infrastructure/Persistence/Migrations/*.cs]
+dotnet_diagnostic.CA1861.severity = none

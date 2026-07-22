@@ -35,7 +35,7 @@ public sealed class CreateConversationCommandHandler(IApplicationDbContext db)
         }
 
         var conversation = new Conversation(command.Type, command.CreatedById, command.Name);
-        
+
         db.Conversations.Add(conversation);
 
         foreach (var participantId in participantIds)

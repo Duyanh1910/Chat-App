@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Audit.NET" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="FastEndpoints" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

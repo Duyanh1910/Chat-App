@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChatApp.WebApi.Middleware;
 
-internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
+internal sealed partial class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
     : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
@@ -23,6 +23,8 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
                 (StatusCodes.Status404NotFound, "Resource not found", notFoundException.Message),
             ResourceConflictException conflictException =>
                 (StatusCodes.Status409Conflict, "Resource conflict", conflictException.Message),
+            EmailDeliveryException =>
+                (StatusCodes.Status502BadGateway, "Email delivery failed", "The email service is temporarily unavailable. Try again later."),
             DbUpdateConcurrencyException =>
                 (StatusCodes.Status409Conflict, "Concurrency conflict", "The resource was changed by another request. Reload it and try again."),
             DbUpdateException =>
@@ -35,7 +37,7 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
             return false;
         }
 
-        logger.LogWarning(exception, "Handled API exception with status code {StatusCode}", statusCode);
+        LogHandledApiException(logger, exception, statusCode);
 
         httpContext.Response.StatusCode = statusCode;
         await httpContext.Response.WriteAsJsonAsync(
@@ -50,4 +52,13 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
 
         return true;
     }
+
+    [LoggerMessage(
+        EventId = 1000,
+        Level = LogLevel.Warning,
+        Message = "Handled API exception with status code {StatusCode}")]
+    private static partial void LogHandledApiException(
+        ILogger logger,
+        Exception exception,
+        int statusCode);
 }

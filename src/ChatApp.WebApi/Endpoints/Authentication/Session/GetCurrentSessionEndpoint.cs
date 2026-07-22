@@ -14,7 +14,7 @@ public sealed class GetCurrentSessionEndpoint : EndpointWithoutRequest<LoginResp
         Summary(summary =>
         {
             summary.Summary = "Get the current session";
-            summary.Description = "Returns the authenticated user and active session expiry.";
+            summary.Description = "Returns the authenticated user, system roles, and active session expiry.";
             summary.Response<LoginResponse>(StatusCodes.Status200OK, "Session returned.");
             summary.Response(StatusCodes.Status401Unauthorized, "Session is not active.");
         });
@@ -38,7 +38,12 @@ public sealed class GetCurrentSessionEndpoint : EndpointWithoutRequest<LoginResp
         }
 
         await Send.OkAsync(
-            new LoginResponse(result.UserId, result.Username, result.Email, result.ExpiresAt),
+            new LoginResponse(
+                result.UserId,
+                result.Username,
+                result.Email,
+                result.Roles,
+                result.ExpiresAt),
             cancellationToken);
     }
 }

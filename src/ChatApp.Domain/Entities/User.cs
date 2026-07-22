@@ -36,6 +36,8 @@ public sealed class User : BaseEntity
 
     public ICollection<AuthSession> AuthSessions { get; private set; } = new List<AuthSession>();
 
+    public ICollection<UserRole> UserRoles { get; private set; } = new List<UserRole>();
+
     public void UpdateProfile(string username, string email)
     {
         Username = username.Trim();

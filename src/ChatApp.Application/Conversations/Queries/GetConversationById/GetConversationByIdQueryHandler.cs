@@ -1,22 +1,36 @@
 using ChatApp.Application.Common.Interfaces;
+using ChatApp.Application.Authorization;
+using ChatApp.Domain.Entities;
 using ChatApp.Application.Conversations.Queries.GetConversations;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChatApp.Application.Conversations.Queries.GetConversationById;
 
-public sealed class GetConversationByIdQueryHandler(IApplicationDbContext db)
+public sealed class GetConversationByIdQueryHandler(
+    IApplicationDbContext db,
+    IUserRoleService userRoleService)
     : ICommandHandler<GetConversationByIdQuery, GetConversationByIdResult?>
 {
-    public Task<GetConversationByIdResult?> ExecuteAsync(
+    public async Task<GetConversationByIdResult?> ExecuteAsync(
         GetConversationByIdQuery command,
         CancellationToken cancellationToken)
     {
-        return db.Conversations
+#pragma warning disable CA1860 // Any() is translated to SQL EXISTS; Count would produce less efficient SQL.
+        var isSystemAdmin = await userRoleService.IsInRoleAsync(
+            command.UserId,
+            Role.AdminName,
+            cancellationToken);
+        var query = db.Conversations
             .AsNoTracking()
-            .Where(conversation =>
-                conversation.Id == command.Id &&
-                conversation.Participants.Any(participant => participant.UserId == command.UserId))
+            .Where(conversation => conversation.Id == command.Id);
+        if (!isSystemAdmin)
+        {
+            query = query.Where(conversation => conversation.Participants
+                .Any(participant => participant.UserId == command.UserId));
+        }
+
+        return await query
             .Select(conversation => new GetConversationByIdResult(
                 conversation.Id,
                 conversation.Name,
@@ -44,9 +58,10 @@ public sealed class GetConversationByIdQueryHandler(IApplicationDbContext db)
                 conversation.Participants
                     .Where(participant => participant.UserId == command.UserId)
                     .Select(participant => participant.LastReadMessageId)
-                    .Single(),
+                    .SingleOrDefault(),
                 conversation.CreatedAt,
                 conversation.UpdatedAt))
             .SingleOrDefaultAsync(cancellationToken);
+#pragma warning restore CA1860
     }
 }

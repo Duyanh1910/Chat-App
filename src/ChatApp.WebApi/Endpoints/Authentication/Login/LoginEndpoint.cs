@@ -21,7 +21,7 @@ public sealed class LoginEndpoint(IOptions<ChatAuthenticationOptions> options)
         Summary(summary =>
         {
             summary.Summary = "Log in";
-            summary.Description = "Validates credentials and creates a revocable HttpOnly cookie session.";
+            summary.Description = "Validates credentials and creates a revocable HttpOnly cookie session containing system role claims.";
             summary.Response<LoginResponse>(StatusCodes.Status200OK, "Login succeeded.");
             summary.Response(StatusCodes.Status401Unauthorized, "Email or password is incorrect.");
             summary.Response(StatusCodes.Status429TooManyRequests, "Too many login attempts.");
@@ -46,13 +46,14 @@ public sealed class LoginEndpoint(IOptions<ChatAuthenticationOptions> options)
             return;
         }
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, result.UserId.ToString()),
             new Claim(ClaimTypes.Name, result.Username),
             new Claim(ClaimTypes.Email, result.Email),
             new Claim(ChatClaimTypes.SessionId, result.SessionId.ToString())
         };
+        claims.AddRange(result.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
         var identity = new ClaimsIdentity(
             claims,
             CookieAuthenticationDefaults.AuthenticationScheme);
@@ -72,6 +73,7 @@ public sealed class LoginEndpoint(IOptions<ChatAuthenticationOptions> options)
                 result.UserId,
                 result.Username,
                 result.Email,
+                result.Roles,
                 result.ExpiresAt),
             cancellationToken);
     }

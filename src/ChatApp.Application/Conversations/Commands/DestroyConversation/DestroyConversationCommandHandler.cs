@@ -1,5 +1,6 @@
 using ChatApp.Application.Common.Exceptions;
 using ChatApp.Application.Common.Interfaces;
+using ChatApp.Application.Authorization;
 using ChatApp.Domain.Entities;
 using ChatApp.Domain.Enums;
 using FastEndpoints;
@@ -7,7 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChatApp.Application.Conversations.Commands.DestroyConversation;
 
-public sealed class DestroyConversationCommandHandler(IApplicationDbContext db)
+public sealed class DestroyConversationCommandHandler(
+    IApplicationDbContext db,
+    IUserRoleService userRoleService)
     : ICommandHandler<DestroyConversationCommand, DestroyConversationResult>
 {
     public async Task<DestroyConversationResult> ExecuteAsync(
@@ -25,7 +28,12 @@ public sealed class DestroyConversationCommandHandler(IApplicationDbContext db)
             throw new ResourceNotFoundException("Conversation not found.");
         }
 
-        if (conversation.Type != ConversationType.Group)
+        var isSystemAdmin = await userRoleService.IsInRoleAsync(
+            command.RequestedByUserId,
+            Role.AdminName,
+            cancellationToken);
+
+        if (!isSystemAdmin && conversation.Type != ConversationType.Group)
         {
             throw new InvalidRequestException(
                 "Only group conversations can be deleted. Leave a direct conversation instead.");
@@ -34,7 +42,7 @@ public sealed class DestroyConversationCommandHandler(IApplicationDbContext db)
         var requestingParticipant = conversation.Participants.SingleOrDefault(
             participant => participant.UserId == command.RequestedByUserId);
 
-        if (requestingParticipant?.Role != ConversationRole.Owner)
+        if (!isSystemAdmin && requestingParticipant?.Role != ConversationRole.Owner)
         {
             throw new ForbiddenOperationException("Only the group owner can delete the conversation.");
         }

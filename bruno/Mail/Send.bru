@@ -1,0 +1,29 @@
+meta {
+  name: Send
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/mail/send
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "recipientEmail": "tranduy7281@gmail.com",
+    "subject": "Gui mail",
+    "htmlBody": "Mail mail mail"
+  }
+}
+
+body:multipart-form {
+  recipientEmail: anh95693@st.vimaru.edu.vn
+  subject: Gui ma
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

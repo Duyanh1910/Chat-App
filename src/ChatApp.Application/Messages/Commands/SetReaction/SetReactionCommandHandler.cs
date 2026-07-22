@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ChatApp.Application.Messages.Commands.SetReaction;
 
-public sealed class SetReactionCommandHandler(
+public sealed partial class SetReactionCommandHandler(
     IApplicationDbContext db,
     IConversationAccessService conversationAccess,
     IChatNotifier chatNotifier,
@@ -78,12 +78,18 @@ public sealed class SetReactionCommandHandler(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(
-                exception,
-                "Reaction update for message {MessageId} was saved but its realtime notification failed",
-                command.MessageId);
+            LogRealtimeNotificationFailed(logger, exception, command.MessageId);
         }
 
         return result;
     }
+
+    [LoggerMessage(
+        EventId = 2101,
+        Level = LogLevel.Warning,
+        Message = "Reaction update for message {MessageId} was saved but its realtime notification failed")]
+    private static partial void LogRealtimeNotificationFailed(
+        ILogger logger,
+        Exception exception,
+        Guid messageId);
 }

@@ -1,3 +1,5 @@
+using ChatApp.Application.Messages.Commands.EditMessage;
+
 namespace ChatApp.Application.Messages.Realtime;
 
 public interface IChatNotifier
@@ -8,5 +10,9 @@ public interface IChatNotifier
 
     Task ReactionUpdatedAsync(
         ReactionUpdateResult update,
+        CancellationToken cancellationToken = default);
+
+    Task MessageUpdatedAsync(
+        EditMessageResult update,
         CancellationToken cancellationToken = default);
 }

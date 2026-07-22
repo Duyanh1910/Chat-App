@@ -1,6 +1,8 @@
 namespace ChatApp.Application.Messages.Commands.EditMessage;
 
-public record EditMessageResult(
+public sealed record EditMessageResult(
     Guid ConversationId,
     Guid MessageId,
-    string Content);
+    Guid UserId,
+    string Content,
+    DateTimeOffset UpdatedAt);

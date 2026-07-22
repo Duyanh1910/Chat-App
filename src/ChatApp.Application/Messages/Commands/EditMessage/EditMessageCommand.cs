@@ -2,8 +2,9 @@ using FastEndpoints;
 
 namespace ChatApp.Application.Messages.Commands.EditMessage;
 
-public sealed record EditMessageCommand (
+public sealed record EditMessageCommand(
     Guid ConversationId,
     Guid MessageId,
-    string Content
-    ): ICommand<EditMessageResult>;
+    Guid UserId,
+    string Content)
+    : ICommand<EditMessageResult>;

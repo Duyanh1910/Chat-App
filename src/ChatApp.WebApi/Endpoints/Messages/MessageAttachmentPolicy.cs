@@ -9,7 +9,7 @@ public static class MessageAttachmentPolicy
     public const int MaxAttachmentCount = 10;
     public const long MaxRequestBodySizeBytes = MaxFileSizeBytes * MaxAttachmentCount + 1024 * 1024;
 
-    private static readonly IReadOnlyDictionary<string, FileTypeDefinition> AllowedTypes =
+    private static readonly Dictionary<string, FileTypeDefinition> AllowedTypes =
         new Dictionary<string, FileTypeDefinition>(StringComparer.OrdinalIgnoreCase)
         {
             ["image/jpeg"] = new(".jpg", [".jpg", ".jpeg"], SignatureKind.Jpeg),

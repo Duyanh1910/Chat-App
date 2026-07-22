@@ -5,4 +5,5 @@ public sealed record LoginResult(
     Guid UserId,
     string Username,
     string Email,
+    IReadOnlyCollection<string> Roles,
     DateTimeOffset ExpiresAt);

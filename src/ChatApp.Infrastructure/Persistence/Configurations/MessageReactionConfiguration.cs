@@ -36,11 +36,11 @@ public sealed class MessageReactionConfiguration : IEntityTypeConfiguration<Mess
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(reaction => new
-            {
-                reaction.MessageId,
-                reaction.UserId,
-                reaction.Emoji
-            })
+        {
+            reaction.MessageId,
+            reaction.UserId,
+            reaction.Emoji
+        })
             .IsUnique();
 
         builder.HasIndex(reaction => new

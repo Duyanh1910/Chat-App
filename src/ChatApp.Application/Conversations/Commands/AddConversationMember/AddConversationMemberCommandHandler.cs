@@ -1,5 +1,6 @@
 using ChatApp.Application.Common.Exceptions;
 using ChatApp.Application.Common.Interfaces;
+using ChatApp.Application.Authorization;
 using ChatApp.Domain.Entities;
 using ChatApp.Domain.Enums;
 using FastEndpoints;
@@ -7,7 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChatApp.Application.Conversations.Commands.AddConversationMember;
 
-public sealed class AddConversationMemberCommandHandler(IApplicationDbContext db)
+public sealed class AddConversationMemberCommandHandler(
+    IApplicationDbContext db,
+    IUserRoleService userRoleService)
     : ICommandHandler<AddConversationMemberCommand, AddConversationMemberResult>
 {
     public async Task<AddConversationMemberResult> ExecuteAsync(
@@ -30,10 +33,15 @@ public sealed class AddConversationMemberCommandHandler(IApplicationDbContext db
             throw new InvalidRequestException("Members can only be added to group conversations.");
         }
 
+        var isSystemAdmin = await userRoleService.IsInRoleAsync(
+            command.RequestedByUserId,
+            Role.AdminName,
+            cancellationToken);
         var requestingParticipant = conversation.Participants.SingleOrDefault(
             participant => participant.UserId == command.RequestedByUserId);
 
-        if (requestingParticipant?.Role is not (ConversationRole.Owner or ConversationRole.Admin))
+        if (!isSystemAdmin &&
+            requestingParticipant?.Role is not (ConversationRole.Owner or ConversationRole.Admin))
         {
             throw new ForbiddenOperationException("Only group owners and admins can add members.");
         }

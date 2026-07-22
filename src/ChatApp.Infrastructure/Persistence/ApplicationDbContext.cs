@@ -14,9 +14,15 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<Role> Roles => Set<Role>();
+
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+
     public DbSet<Conversation> Conversations => Set<Conversation>();
 
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
+
+    public DbSet<ConversationInvitation> ConversationInvitations => Set<ConversationInvitation>();
 
     public DbSet<Message> Messages => Set<Message>();
 
@@ -25,6 +31,8 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<MessageReaction> MessageReactions => Set<MessageReaction>();
 
     public DbSet<AuthSession> AuthSessions => Set<AuthSession>();
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public override int SaveChanges()
     {

@@ -18,9 +18,11 @@ public sealed class GetUsersQueryHandler(IApplicationDbContext db)
         if (!string.IsNullOrWhiteSpace(command.Search))
         {
             var normalizedSearch = command.Search.Trim().ToLowerInvariant();
+#pragma warning disable CA1304, CA1311, CA1862 // These overloads are translated by EF Core; culture/StringComparison overloads are not SQL-translatable.
             query = query.Where(user =>
                 user.Username.ToLower().Contains(normalizedSearch) ||
-                user.Email.Contains(normalizedSearch));
+                user.Email.ToLower().Contains(normalizedSearch));
+#pragma warning restore CA1304, CA1311, CA1862
         }
 
         var total = await query.CountAsync(cancellationToken);

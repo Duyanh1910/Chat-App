@@ -23,6 +23,10 @@ public sealed class GetCurrentSessionQueryHandler(IApplicationDbContext db)
                 session.User.Id,
                 session.User.Username,
                 session.User.Email,
+                session.User.UserRoles
+                    .OrderBy(userRole => userRole.Role.Name)
+                    .Select(userRole => userRole.Role.Name)
+                    .ToArray(),
                 session.ExpiresAt))
             .SingleOrDefaultAsync(cancellationToken);
     }

@@ -19,6 +19,7 @@ coverage.*
 
 # Runtime files
 **/Storage/Uploads/
+**/logs/
 *.db
 *.db-shm
 *.db-wal
@@ -28,13 +29,21 @@ coverage.*
 .env
 .env.*
 !.env.example
-appsettings.Local.json
+!.env.*.example
 appsettings.json
-appsettings.*.Local.json
+appsettings.*.json
+!appsettings.example.json
+!appsettings.*.example.json
+secrets.json
+*.key
+*.pem
+*.p12
+*.pfx
 
 # Bruno local state and secrets
 bruno/.env
 bruno/.bru/
+bruno/environments/Local.bru
 
 # Operating system files
 .DS_Store
@@ -42,4 +51,3 @@ Thumbs.db
 
 #Query
 Query.sql
-

@@ -16,7 +16,7 @@ public sealed class AddConversationMemberEndpoint
         Summary(summary =>
         {
             summary.Summary = "Add a member to a group conversation";
-            summary.Description = "Adds an existing user as a member. Owners and admins can perform this operation.";
+            summary.Description = "Adds an existing user as a member. Conversation owners/admins and system administrators can perform this operation.";
             summary.Response<AddConversationMemberResponse>(StatusCodes.Status201Created, "Member added.");
             summary.Response(StatusCodes.Status400BadRequest, "The operation is invalid for this conversation.");
             summary.Response(StatusCodes.Status401Unauthorized, "Authentication is required.");

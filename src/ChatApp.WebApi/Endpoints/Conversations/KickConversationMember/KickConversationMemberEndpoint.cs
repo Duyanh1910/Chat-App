@@ -15,7 +15,7 @@ public sealed class KickConversationMemberEndpoint
         Summary(summary =>
         {
             summary.Summary = "Remove a participant from a group conversation";
-            summary.Description = "Owners can remove admins or members; admins can remove members only.";
+            summary.Description = "Conversation owners can remove admins or members, conversation admins can remove members, and system administrators can remove any participant.";
             summary.Response(StatusCodes.Status204NoContent, "Participant removed.");
             summary.Response(StatusCodes.Status400BadRequest, "The operation is invalid for this conversation.");
             summary.Response(StatusCodes.Status401Unauthorized, "Authentication is required.");

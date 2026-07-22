@@ -15,7 +15,7 @@ public sealed class RenameConversationEndpoint
         Summary(summary =>
         {
             summary.Summary = "Rename a group conversation";
-            summary.Description = "Changes a group name. Owners and admins can perform this operation.";
+            summary.Description = "Changes a group name. Conversation owners/admins and system administrators can perform this operation.";
             summary.Response<RenameConversationResponse>(StatusCodes.Status200OK, "Group renamed.");
             summary.Response(StatusCodes.Status400BadRequest, "The name or conversation type is invalid.");
             summary.Response(StatusCodes.Status401Unauthorized, "Authentication is required.");

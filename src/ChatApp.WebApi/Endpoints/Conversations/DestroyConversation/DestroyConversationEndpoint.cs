@@ -13,10 +13,10 @@ public sealed class DestroyConversationEndpoint : Endpoint<DestroyConversationRe
         EnableAntiforgery();
         Summary(summary =>
         {
-            summary.Summary = "Delete a group conversation";
-            summary.Description = "Permanently deletes a group conversation. Only its owner can perform this operation.";
-            summary.Response(StatusCodes.Status204NoContent, "Group conversation deleted.");
-            summary.Response(StatusCodes.Status400BadRequest, "Direct conversations cannot be deleted this way.");
+            summary.Summary = "Delete a conversation";
+            summary.Description = "Group owners can delete their group; system administrators can delete any group or direct conversation.";
+            summary.Response(StatusCodes.Status204NoContent, "Conversation deleted.");
+            summary.Response(StatusCodes.Status400BadRequest, "The conversation cannot be deleted by this operation.");
             summary.Response(StatusCodes.Status401Unauthorized, "Authentication is required.");
             summary.Response(StatusCodes.Status403Forbidden, "Only the group owner can delete it.");
             summary.Response(StatusCodes.Status404NotFound, "Conversation not found.");

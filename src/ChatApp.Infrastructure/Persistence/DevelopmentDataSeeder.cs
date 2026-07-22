@@ -7,6 +7,9 @@ namespace ChatApp.Infrastructure.Persistence;
 
 public static class DevelopmentDataSeeder
 {
+    public const string AdminUsername = "admin";
+    public const string AdminEmail = "admin@chatapp.local";
+
     private static readonly (string Username, string Email)[] DemoUsers =
     [
         ("an", "an@chatapp.local"),
@@ -21,6 +24,8 @@ public static class DevelopmentDataSeeder
         string password,
         CancellationToken cancellationToken = default)
     {
+        await SeedAdminAsync(db, password, cancellationToken);
+
         var emails = DemoUsers.Select(item => item.Email).ToArray();
         var existingEmails = await db.Users
             .Where(user => emails.Contains(user.Email))
@@ -60,7 +65,7 @@ public static class DevelopmentDataSeeder
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        if (!directConversation.Messages.Any())
+        if (directConversation.Messages.Count == 0)
         {
             var greeting = new Message(
                 directConversation.Id,
@@ -109,7 +114,7 @@ public static class DevelopmentDataSeeder
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        if (!groupConversation.Messages.Any())
+        if (groupConversation.Messages.Count == 0)
         {
             var welcome = new Message(
                 groupConversation.Id,
@@ -124,5 +129,37 @@ public static class DevelopmentDataSeeder
             groupConversation.MarkActive();
             await db.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    private static async Task SeedAdminAsync(
+        ApplicationDbContext db,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        var adminRole = await db.Roles
+            .SingleOrDefaultAsync(role => role.Name == Role.AdminName, cancellationToken);
+        if (adminRole is null)
+        {
+            adminRole = new Role(Role.AdminName);
+            db.Roles.Add(adminRole);
+        }
+
+        var adminUser = await db.Users
+            .Include(user => user.UserRoles)
+            .SingleOrDefaultAsync(user => user.Email == AdminEmail, cancellationToken);
+        if (adminUser is null)
+        {
+            adminUser = new User(AdminUsername, AdminEmail, string.Empty);
+            var hasher = new PasswordHasher<User>();
+            adminUser.ChangePasswordHash(hasher.HashPassword(adminUser, password));
+            db.Users.Add(adminUser);
+        }
+
+        if (adminUser.UserRoles.All(userRole => userRole.RoleId != adminRole.Id))
+        {
+            db.UserRoles.Add(new UserRole(adminUser.Id, adminRole.Id));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

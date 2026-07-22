@@ -14,6 +14,7 @@ public sealed class GetConversationByIdEndpoint
         Summary(summary =>
         {
             summary.Summary = "Get a conversation by id";
+            summary.Description = "Returns a participant's conversation or any conversation for a system administrator.";
             summary.Response<ConversationResponse>(StatusCodes.Status200OK, "Conversation found.");
             summary.Response(StatusCodes.Status404NotFound, "Conversation not found.");
         });

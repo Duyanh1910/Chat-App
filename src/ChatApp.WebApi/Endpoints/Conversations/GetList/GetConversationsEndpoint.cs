@@ -13,7 +13,8 @@ public sealed class GetConversationsEndpoint
         Group<ConversationsGroup>();
         Summary(summary =>
         {
-            summary.Summary = "List a user's conversations";
+            summary.Summary = "List accessible conversations";
+            summary.Description = "Returns the authenticated user's conversations; system administrators can see every conversation.";
             summary.Response<IReadOnlyCollection<ConversationResponse>>(
                 StatusCodes.Status200OK,
                 "Conversations returned.");
