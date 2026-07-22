@@ -22,10 +22,10 @@ Content-Type: application/json
 GET {{baseUrl}}/api/auth/session
 
 ### Search users for the conversation member picker
-GET {{baseUrl}}/api/users?search=&page=1&pageSize=10
+GET {{baseUrl}}/api/users?search=&page=1&per_page=20
 
 ### List accessible conversations (Admin sees every conversation)
-GET {{baseUrl}}/api/conversations
+GET {{baseUrl}}/api/conversations?page=1&per_page=20
 
 ### Get a conversation by id
 GET {{baseUrl}}/api/conversations/{{conversationId}}
@@ -138,8 +138,8 @@ Content-Type: application/json
   "content": "Updated message content"
 }
 
-### List conversation attachments with offset pagination
-GET {{baseUrl}}/api/conversations/{{conversationId}}/attachments?limit=24&offset=0
+### List conversation attachments with page pagination
+GET {{baseUrl}}/api/conversations/{{conversationId}}/attachments?page=1&per_page=24
 
 ### Download a protected attachment
 GET {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/attachments/{{attachmentId}}
@@ -191,7 +191,7 @@ Content-Type: application/json
 }
 
 ### Admin: list modified message audit logs by user id and partial username
-GET {{baseUrl}}/api/audit-logs?userId={{participantId}}&username=an&eventType=Modified&auditableType=Message&auditableId={{messageId}}&limit=20&offset=0
+GET {{baseUrl}}/api/audit-logs?userId={{participantId}}&username=an&eventType=Modified&auditableType=Message&auditableId={{messageId}}&page=1&per_page=20
 
 ### Admin: get full audit log details including the actor username
 GET {{baseUrl}}/api/audit-logs/{{auditLogId}}

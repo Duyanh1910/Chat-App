@@ -1,4 +1,4 @@
-using ChatApp.WebApi.Endpoints.Conversations.ConversationInvitation.CreateLink;
+using ChatApp.WebApi.Endpoints.Conversations.ConversationInvitation.Store;
 using ChatApp.WebApi.Endpoints.Conversations.ConversationInvitation.Join;
 
 namespace ChatApp.Api.IntegrationTests.Endpoints.Conversations;
@@ -8,14 +8,14 @@ public sealed class ConversationInvitationRequestValidatorTests
     [Fact]
     public void CreateLink_WithFutureExpiryAndPositiveMaxUses_IsValid()
     {
-        var request = new CreateInvitationLinkRequest
+        var request = new StoreConversationInvitationRequest
         {
             ConversationId = Guid.NewGuid(),
             ExpiresAt = DateTimeOffset.UtcNow.AddDays(1),
             MaxUses = 5
         };
 
-        var result = new CreateInvitationLinkRequestValidator().Validate(request);
+        var result = new StoreConversationInvitationRequestValidator().Validate(request);
 
         Assert.True(result.IsValid);
     }
@@ -23,21 +23,21 @@ public sealed class ConversationInvitationRequestValidatorTests
     [Fact]
     public void CreateLink_WithPastExpiryAndNonPositiveMaxUses_IsInvalid()
     {
-        var request = new CreateInvitationLinkRequest
+        var request = new StoreConversationInvitationRequest
         {
             ConversationId = Guid.NewGuid(),
             ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(-1),
             MaxUses = 0
         };
 
-        var result = new CreateInvitationLinkRequestValidator().Validate(request);
+        var result = new StoreConversationInvitationRequestValidator().Validate(request);
 
         Assert.Contains(
             result.Errors,
-            failure => failure.PropertyName == nameof(CreateInvitationLinkRequest.ExpiresAt));
+            failure => failure.PropertyName == nameof(StoreConversationInvitationRequest.ExpiresAt));
         Assert.Contains(
             result.Errors,
-            failure => failure.PropertyName == nameof(CreateInvitationLinkRequest.MaxUses));
+            failure => failure.PropertyName == nameof(StoreConversationInvitationRequest.MaxUses));
     }
 
     [Fact]

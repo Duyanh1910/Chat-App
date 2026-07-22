@@ -1,4 +1,5 @@
 using ChatApp.Application.Common.Interfaces;
+using ChatApp.Application.Common.Pagination;
 using ChatApp.Application.Messages.Services;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
@@ -8,9 +9,9 @@ namespace ChatApp.Application.Conversations.Queries.GetConversationAttachments;
 public sealed class GetConversationAttachmentsQueryHandler(
     IApplicationDbContext db,
     IConversationAccessService conversationAccess)
-    : ICommandHandler<GetConversationAttachmentsQuery, GetConversationAttachmentsResult?>
+    : ICommandHandler<GetConversationAttachmentsQuery, PaginatedResult<GetConversationAttachmentsItem>?>
 {
-    public async Task<GetConversationAttachmentsResult?> ExecuteAsync(
+    public async Task<PaginatedResult<GetConversationAttachmentsItem>?> ExecuteAsync(
         GetConversationAttachmentsQuery command,
         CancellationToken cancellationToken)
     {
@@ -33,8 +34,8 @@ public sealed class GetConversationAttachmentsQueryHandler(
         var items = await query
             .OrderByDescending(attachment => attachment.CreatedAt)
             .ThenByDescending(attachment => attachment.Id)
-            .Skip(command.Offset)
-            .Take(command.Limit)
+            .Skip((command.Page - 1) * command.PerPage)
+            .Take(command.PerPage)
             .Select(attachment => new GetConversationAttachmentsItem(
                 attachment.Id,
                 attachment.MessageId,
@@ -44,10 +45,10 @@ public sealed class GetConversationAttachmentsQueryHandler(
                 attachment.CreatedAt))
             .ToArrayAsync(cancellationToken);
 
-        return new GetConversationAttachmentsResult(
+        return new PaginatedResult<GetConversationAttachmentsItem>(
             items,
-            command.Limit,
-            command.Offset,
+            command.Page,
+            command.PerPage,
             count);
     }
 }

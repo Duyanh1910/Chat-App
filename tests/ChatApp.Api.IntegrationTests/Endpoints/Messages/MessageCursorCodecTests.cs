@@ -1,5 +1,5 @@
 using ChatApp.Application.Messages.Queries.GetMessages;
-using ChatApp.WebApi.Endpoints.Messages.GetList;
+using ChatApp.WebApi.Endpoints.Messages.Index;
 
 namespace ChatApp.Api.IntegrationTests.Endpoints.Messages;
 

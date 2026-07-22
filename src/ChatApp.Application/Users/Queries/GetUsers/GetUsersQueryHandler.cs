@@ -1,13 +1,14 @@
 using ChatApp.Application.Common.Interfaces;
+using ChatApp.Application.Common.Pagination;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChatApp.Application.Users.Queries.GetUsers;
 
 public sealed class GetUsersQueryHandler(IApplicationDbContext db)
-    : ICommandHandler<GetUsersQuery, GetUsersResult>
+    : ICommandHandler<GetUsersQuery, PaginatedResult<UserListItemResult>>
 {
-    public async Task<GetUsersResult> ExecuteAsync(
+    public async Task<PaginatedResult<UserListItemResult>> ExecuteAsync(
         GetUsersQuery command,
         CancellationToken cancellationToken)
     {
@@ -29,14 +30,18 @@ public sealed class GetUsersQueryHandler(IApplicationDbContext db)
         var items = await query
             .OrderBy(user => user.Username)
             .ThenBy(user => user.Id)
-            .Skip((command.Page - 1) * command.PageSize)
-            .Take(command.PageSize)
+            .Skip((command.Page - 1) * command.PerPage)
+            .Take(command.PerPage)
             .Select(user => new UserListItemResult(
                 user.Id,
                 user.Username,
                 user.Email))
             .ToArrayAsync(cancellationToken);
 
-        return new GetUsersResult(items, command.Page, command.PageSize, total);
+        return new PaginatedResult<UserListItemResult>(
+            items,
+            command.Page,
+            command.PerPage,
+            total);
     }
 }

@@ -42,7 +42,7 @@ public sealed class ChatHub(
         await base.OnDisconnectedAsync(exception);
     }
 
-    public async Task JoinConversation(Guid conversationId)
+    public async Task<bool> JoinConversation(Guid conversationId)
     {
         if (!Context.User.TryGetUserId(out var userId) ||
             !await conversationAccess.IsParticipantAsync(
@@ -50,13 +50,15 @@ public sealed class ChatHub(
                 userId,
                 Context.ConnectionAborted))
         {
-            throw new HubException("Conversation not found.");
+            return false;
         }
 
         await Groups.AddToGroupAsync(
             Context.ConnectionId,
             ChatGroupNames.ForConversation(conversationId),
             Context.ConnectionAborted);
+
+        return true;
     }
 
     public Task LeaveConversation(Guid conversationId)

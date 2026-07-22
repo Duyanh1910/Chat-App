@@ -1,6 +1,7 @@
 using ChatApp.Application.Common.Interfaces;
 using ChatApp.Application.Authorization;
 using ChatApp.Application.Common.Exceptions;
+using ChatApp.Application.Common.Pagination;
 using ChatApp.Domain.Entities;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +11,9 @@ namespace ChatApp.Application.AuditLog.Queries;
 public sealed class GetAuditLogQueryHandler(
     IApplicationDbContext db,
     IUserRoleService userRoleService)
-    : ICommandHandler<GetAuditLogQuery, GetAuditLogsResult>
+    : ICommandHandler<GetAuditLogQuery, PaginatedResult<GetAuditLogResult>>
 {
-    public async Task<GetAuditLogsResult> ExecuteAsync(
+    public async Task<PaginatedResult<GetAuditLogResult>> ExecuteAsync(
         GetAuditLogQuery command,
         CancellationToken cancellationToken)
     {
@@ -85,8 +86,8 @@ public sealed class GetAuditLogQueryHandler(
         var items = await query
             .OrderByDescending(auditLog => auditLog.CreatedAt)
             .ThenByDescending(auditLog => auditLog.Id)
-            .Skip(command.Offset)
-            .Take(command.Limit)
+            .Skip((command.Page - 1) * command.PerPage)
+            .Take(command.PerPage)
             .Select(auditLog => new GetAuditLogResult(
                 auditLog.Id,
                 auditLog.UserId,
@@ -106,6 +107,10 @@ public sealed class GetAuditLogQueryHandler(
                 auditLog.CreatedAt))
             .ToArrayAsync(cancellationToken);
 
-        return new GetAuditLogsResult(items, command.Limit, command.Offset, total);
+        return new PaginatedResult<GetAuditLogResult>(
+            items,
+            command.Page,
+            command.PerPage,
+            total);
     }
 }

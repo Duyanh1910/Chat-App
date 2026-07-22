@@ -1,7 +1,7 @@
 using ChatApp.Application.Conversations.Commands.ConversationInvitation.Join;
 using ChatApp.WebApi.Authentication;
 using ChatApp.WebApi.Endpoints.Conversations;
-using ChatApp.WebApi.Endpoints.Conversations.GetById;
+using ChatApp.WebApi.Endpoints.Conversations.Show;
 using FastEndpoints;
 
 namespace ChatApp.WebApi.Endpoints.Conversations.ConversationInvitation.Join;
@@ -45,7 +45,7 @@ public sealed class JoinInvitationLinkEndpoint
             result.Role,
             result.JoinedAt);
 
-        await Send.CreatedAtAsync<GetConversationByIdEndpoint>(
+        await Send.CreatedAtAsync<ShowConversationEndpoint>(
             new { conversationId = result.ConversationId },
             response,
             cancellation: cancellationToken);

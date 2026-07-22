@@ -1,5 +1,6 @@
 using ChatApp.Application.Common.Interfaces;
 using ChatApp.Application.Authorization;
+using ChatApp.Application.Common.Pagination;
 using ChatApp.Domain.Entities;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
@@ -9,9 +10,9 @@ namespace ChatApp.Application.Conversations.Queries.GetConversations;
 public sealed class GetConversationsQueryHandler(
     IApplicationDbContext db,
     IUserRoleService userRoleService)
-    : ICommandHandler<GetConversationsQuery, IReadOnlyCollection<GetConversationsResult>>
+    : ICommandHandler<GetConversationsQuery, PaginatedResult<GetConversationsResult>>
 {
-    public async Task<IReadOnlyCollection<GetConversationsResult>> ExecuteAsync(
+    public async Task<PaginatedResult<GetConversationsResult>> ExecuteAsync(
         GetConversationsQuery command,
         CancellationToken cancellationToken)
     {
@@ -27,8 +28,12 @@ public sealed class GetConversationsQueryHandler(
                 .Any(participant => participant.UserId == command.UserId));
         }
 
-        return await query
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
             .OrderByDescending(conversation => conversation.UpdatedAt)
+            .ThenByDescending(conversation => conversation.Id)
+            .Skip((command.Page - 1) * command.PerPage)
+            .Take(command.PerPage)
             .Select(conversation => new GetConversationsResult(
                 conversation.Id,
                 conversation.Name,
@@ -60,6 +65,12 @@ public sealed class GetConversationsQueryHandler(
                 conversation.CreatedAt,
                 conversation.UpdatedAt))
             .ToArrayAsync(cancellationToken);
+
+        return new PaginatedResult<GetConversationsResult>(
+            items,
+            command.Page,
+            command.PerPage,
+            total);
 #pragma warning restore CA1860
     }
 }

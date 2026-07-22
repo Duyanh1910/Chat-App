@@ -1,9 +1,9 @@
 using ChatApp.Domain.Entities;
-using ChatApp.WebApi.Endpoints.Conversations.AddMember;
-using ChatApp.WebApi.Endpoints.Conversations.DestroyConversation;
-using ChatApp.WebApi.Endpoints.Conversations.KickConversationMember;
+using ChatApp.WebApi.Endpoints.Conversations.Destroy;
 using ChatApp.WebApi.Endpoints.Conversations.LeaveConversation;
 using ChatApp.WebApi.Endpoints.Conversations.MarkRead;
+using ChatApp.WebApi.Endpoints.Conversations.Participants.Destroy;
+using ChatApp.WebApi.Endpoints.Conversations.Participants.Store;
 using ChatApp.WebApi.Endpoints.Conversations.RenameConversation;
 
 namespace ChatApp.Api.IntegrationTests.Endpoints.Conversations;
@@ -13,8 +13,8 @@ public sealed class ConversationMutationRequestValidatorTests
     [Fact]
     public void AddMember_WithConversationAndUserIds_IsValid()
     {
-        var result = new AddConversationMemberRequestValidator().Validate(
-            new AddConversationMemberRequest
+        var result = new StoreConversationParticipantRequestValidator().Validate(
+            new StoreConversationParticipantRequest
             {
                 ConversationId = Guid.NewGuid(),
                 UserId = Guid.NewGuid()
@@ -26,15 +26,15 @@ public sealed class ConversationMutationRequestValidatorTests
     [Fact]
     public void AddMember_WithEmptyUserId_IsInvalid()
     {
-        var result = new AddConversationMemberRequestValidator().Validate(
-            new AddConversationMemberRequest
+        var result = new StoreConversationParticipantRequestValidator().Validate(
+            new StoreConversationParticipantRequest
             {
                 ConversationId = Guid.NewGuid()
             });
 
         Assert.Contains(
             result.Errors,
-            failure => failure.PropertyName == nameof(AddConversationMemberRequest.UserId));
+            failure => failure.PropertyName == nameof(StoreConversationParticipantRequest.UserId));
     }
 
     [Fact]
@@ -68,8 +68,8 @@ public sealed class ConversationMutationRequestValidatorTests
     [Fact]
     public void KickMember_WithRouteIds_IsValid()
     {
-        var result = new KickConversationMemberRequestValidator().Validate(
-            new KickConversationMemberRequest
+        var result = new DestroyConversationParticipantRequestValidator().Validate(
+            new DestroyConversationParticipantRequest
             {
                 ConversationId = Guid.NewGuid(),
                 TargetUserId = Guid.NewGuid()
@@ -81,15 +81,15 @@ public sealed class ConversationMutationRequestValidatorTests
     [Fact]
     public void KickMember_WithEmptyTargetId_IsInvalid()
     {
-        var result = new KickConversationMemberRequestValidator().Validate(
-            new KickConversationMemberRequest
+        var result = new DestroyConversationParticipantRequestValidator().Validate(
+            new DestroyConversationParticipantRequest
             {
                 ConversationId = Guid.NewGuid()
             });
 
         Assert.Contains(
             result.Errors,
-            failure => failure.PropertyName == nameof(KickConversationMemberRequest.TargetUserId));
+            failure => failure.PropertyName == nameof(DestroyConversationParticipantRequest.TargetUserId));
     }
 
     [Fact]

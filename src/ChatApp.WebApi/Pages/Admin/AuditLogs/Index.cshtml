@@ -75,13 +75,13 @@
             <span asp-validation-for="To"></span>
         </div>
         <div class="field field-compact">
-            <label asp-for="Limit">Số dòng</label>
-            <select asp-for="Limit">
+            <label asp-for="PerPage">Số dòng</label>
+            <select asp-for="PerPage" name="per_page">
                 <option value="20">20</option>
                 <option value="50">50</option>
                 <option value="100">100</option>
             </select>
-            <span asp-validation-for="Limit"></span>
+            <span asp-validation-for="PerPage"></span>
         </div>
         <div class="filter-actions">
             <button class="button button-primary" type="submit">Áp dụng bộ lọc</button>
@@ -163,7 +163,7 @@
             {
                 <a class="button button-ghost"
                    asp-page="./Index"
-                   asp-all-route-data="@Model.GetRouteValues(Model.PreviousOffset)">Trang trước</a>
+                   asp-all-route-data="@Model.GetRouteValues(Model.PreviousPage)">Trang trước</a>
             }
             else
             {
@@ -174,7 +174,7 @@
             {
                 <a class="button button-ghost"
                    asp-page="./Index"
-                   asp-all-route-data="@Model.GetRouteValues(Model.NextOffset)">Trang sau</a>
+                   asp-all-route-data="@Model.GetRouteValues(Model.NextPage)">Trang sau</a>
             }
             else
             {

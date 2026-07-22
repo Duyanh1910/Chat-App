@@ -1,3 +1,4 @@
+using ChatApp.Application.Common.Pagination;
 using ChatApp.Domain.Enums;
 using FastEndpoints;
 
@@ -14,6 +15,6 @@ public sealed record GetAuditLogQuery(
     string? TraceId,
     DateTimeOffset? From,
     DateTimeOffset? To,
-    int Limit,
-    int Offset)
-    : ICommand<GetAuditLogsResult>;
+    int Page,
+    int PerPage)
+    : ICommand<PaginatedResult<GetAuditLogResult>>;

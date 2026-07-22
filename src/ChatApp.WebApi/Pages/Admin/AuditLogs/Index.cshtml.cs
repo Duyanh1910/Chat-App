@@ -1,9 +1,11 @@
 using System.Globalization;
 using ChatApp.Application.AuditLog.Queries;
+using ChatApp.Application.Common.Pagination;
 using ChatApp.Domain.Entities;
 using ChatApp.Domain.Enums;
 using ChatApp.WebApi.Authentication;
 using ChatApp.WebApi.Diagnostic.AuditLog;
+using ChatApp.WebApi.Diagnostic.AuditLog.Index;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -46,25 +48,27 @@ public sealed class IndexModel(GetAuditLogQueryHandler queryHandler) : PageModel
     [BindProperty(SupportsGet = true)]
     public string? To { get; set; }
 
-    [BindProperty(SupportsGet = true)]
-    public int Limit { get; set; } = 20;
+    public int PageNumber { get; private set; } = 1;
 
-    [BindProperty(SupportsGet = true)]
-    public int Offset { get; set; }
+    public int PerPage { get; private set; } = 20;
 
-    public GetAuditLogsResult? AuditLogs { get; private set; }
+    public PaginatedResult<GetAuditLogResult>? AuditLogs { get; private set; }
 
-    public bool HasPreviousPage => Offset > 0;
+    public bool HasPreviousPage => PageNumber > 1;
 
-    public bool HasNextPage => AuditLogs is not null && Offset + AuditLogs.Items.Count < AuditLogs.Total;
+    public bool HasNextPage => AuditLogs?.HasNext ?? false;
 
-    public int PreviousOffset => Math.Max(0, Offset - Limit);
+    public int PreviousPage => Math.Max(1, PageNumber - 1);
 
-    public int NextOffset => Offset + Limit;
+    public int NextPage => PageNumber + 1;
 
-    public int FirstItemNumber => AuditLogs is { Total: > 0 } ? Offset + 1 : 0;
+    public int FirstItemNumber => AuditLogs is { Total: > 0 }
+        ? ((PageNumber - 1) * PerPage) + 1
+        : 0;
 
-    public int LastItemNumber => AuditLogs is null ? 0 : Math.Min(Offset + AuditLogs.Items.Count, AuditLogs.Total);
+    public int LastItemNumber => AuditLogs is null
+        ? 0
+        : Math.Min((PageNumber - 1) * PerPage + AuditLogs.Items.Count, AuditLogs.Total);
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
@@ -73,6 +77,8 @@ public sealed class IndexModel(GetAuditLogQueryHandler queryHandler) : PageModel
             return Unauthorized();
         }
 
+        PageNumber = ParsePaginationValue("page", 1, nameof(PageNumber));
+        PerPage = ParsePaginationValue("per_page", 20, nameof(PerPage));
         var from = ParseUtcDateTime(From, nameof(From));
         var to = ParseUtcDateTime(To, nameof(To));
         if (!ModelState.IsValid)
@@ -80,7 +86,7 @@ public sealed class IndexModel(GetAuditLogQueryHandler queryHandler) : PageModel
             return Page();
         }
 
-        var request = new ListAuditLogRequest
+        var request = new IndexAuditLogsRequest
         {
             UserId = UserId,
             Username = Username,
@@ -91,10 +97,10 @@ public sealed class IndexModel(GetAuditLogQueryHandler queryHandler) : PageModel
             TraceId = TraceId,
             From = from,
             To = to,
-            Limit = Limit,
-            Offset = Offset
+            Page = PageNumber,
+            PerPage = PerPage
         };
-        var validationResult = await new ListAuditLogRequestValidator()
+        var validationResult = await new IndexAuditLogsRequestValidator()
             .ValidateAsync(request, cancellationToken);
         if (!validationResult.IsValid)
         {
@@ -118,19 +124,19 @@ public sealed class IndexModel(GetAuditLogQueryHandler queryHandler) : PageModel
                 request.TraceId,
                 request.From,
                 request.To,
-                request.Limit,
-                request.Offset),
+                request.Page,
+                request.PerPage),
             cancellationToken);
 
         return Page();
     }
 
-    public Dictionary<string, string> GetRouteValues(int offset)
+    public Dictionary<string, string> GetRouteValues(int page)
     {
         var routeValues = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["limit"] = Limit.ToString(CultureInfo.InvariantCulture),
-            ["offset"] = offset.ToString(CultureInfo.InvariantCulture)
+            ["page"] = page.ToString(CultureInfo.InvariantCulture),
+            ["per_page"] = PerPage.ToString(CultureInfo.InvariantCulture)
         };
 
         AddRouteValue(routeValues, "userId", UserId?.ToString());
@@ -175,6 +181,30 @@ public sealed class IndexModel(GetAuditLogQueryHandler queryHandler) : PageModel
 
         ModelState.AddModelError(propertyName, "Thời gian phải có định dạng hợp lệ.");
         return null;
+    }
+
+    private int ParsePaginationValue(
+        string queryName,
+        int defaultValue,
+        string propertyName)
+    {
+        if (!Request.Query.TryGetValue(queryName, out var value) ||
+            string.IsNullOrWhiteSpace(value))
+        {
+            return defaultValue;
+        }
+
+        if (int.TryParse(
+                value,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out var result))
+        {
+            return result;
+        }
+
+        ModelState.AddModelError(propertyName, $"{queryName} must be an integer.");
+        return defaultValue;
     }
 
     private static void AddRouteValue(

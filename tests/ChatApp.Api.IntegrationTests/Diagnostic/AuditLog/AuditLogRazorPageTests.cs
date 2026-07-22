@@ -52,7 +52,7 @@ public sealed class AuditLogRazorPageTests
         client.DefaultRequestHeaders.Add(TestAuthenticationHandler.RoleHeader, Role.AdminName);
 
         using var listResponse = await client.GetAsync(
-            "/admin/audit-logs?username=razoractor&eventType=Modified&auditableType=User&limit=20&offset=0");
+            "/admin/audit-logs?username=razoractor&eventType=Modified&auditableType=User&page=1&per_page=20");
         var listHtml = await listResponse.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);

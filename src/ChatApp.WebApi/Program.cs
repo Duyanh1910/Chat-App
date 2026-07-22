@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using ChatApp.Application;
+using ChatApp.Application.Common.Options;
 using ChatApp.Application.Conversations.Commands.CreateConversation;
 using ChatApp.Application.Messages.Realtime;
 using ChatApp.Infrastructure;
@@ -12,12 +14,17 @@ using ChatApp.WebApi.Hubs;
 using ChatApp.WebApi.Middleware;
 using ChatApp.WebApi.Realtime;
 using FastEndpoints;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Http.Features;
-using System.Threading.RateLimiting;
-using ChatApp.Application.Common.Options;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Npgsql;
+using OpenTelemetry;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -28,12 +35,14 @@ Log.Logger = new LoggerConfiguration()
 try
 {
     var builder = WebApplication.CreateBuilder(args);
-    builder.Services.AddSerilog((services, loggerConfiguration) =>
-    {
-        loggerConfiguration
-            .ReadFrom.Configuration(builder.Configuration)
-            .ReadFrom.Services(services);
-    });
+    builder.Services.AddSerilog(
+        (services, loggerConfiguration) =>
+        {
+            loggerConfiguration
+                .ReadFrom.Configuration(builder.Configuration)
+                .ReadFrom.Services(services);
+        },
+        writeToProviders: true);
 
     builder.WebHost.ConfigureKestrel(options =>
     {
@@ -93,6 +102,76 @@ try
         .Bind(builder.Configuration.GetSection(MailOptions.SectionName))
         .ValidateDataAnnotations()
         .ValidateOnStart();
+
+    var otlpEndpoint = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
+
+    if (!string.IsNullOrWhiteSpace(otlpEndpoint))
+    {
+        if (!Uri.TryCreate(otlpEndpoint, UriKind.Absolute, out var endpoint) ||
+            (!endpoint.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) &&
+             !endpoint.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException(
+                "OTEL_EXPORTER_OTLP_ENDPOINT must be an absolute HTTP or HTTPS URI.");
+        }
+
+        var serviceName = builder.Configuration["OTEL_SERVICE_NAME"];
+        if (string.IsNullOrWhiteSpace(serviceName))
+        {
+            serviceName = builder.Environment.ApplicationName;
+        }
+
+        var configuredProtocol = builder.Configuration["OTEL_EXPORTER_OTLP_PROTOCOL"]
+            ?.Trim()
+            .ToLowerInvariant();
+        var otlpProtocol = configuredProtocol switch
+        {
+            null or "" or "grpc" => OtlpExportProtocol.Grpc,
+            "http/protobuf" => OtlpExportProtocol.HttpProtobuf,
+            _ => throw new InvalidOperationException(
+                "OTEL_EXPORTER_OTLP_PROTOCOL must be 'grpc' or 'http/protobuf'.")
+        };
+
+        builder.Logging.AddOpenTelemetry(logging =>
+        {
+            logging.IncludeScopes = true;
+            logging.IncludeFormattedMessage = true;
+            logging.SetResourceBuilder(
+                ResourceBuilder.CreateDefault().AddService(serviceName));
+            logging.AddOtlpExporter(options =>
+            {
+                options.Endpoint = endpoint;
+                options.Protocol = otlpProtocol;
+            });
+        });
+
+        builder.Services
+            .AddOpenTelemetry()
+            .ConfigureResource(resource => resource.AddService(serviceName))
+            .WithTracing(tracing => tracing
+                .AddAspNetCoreInstrumentation(options =>
+                {
+                    options.Filter = context =>
+                        !context.Request.Path.StartsWithSegments("/health");
+                })
+                .AddHttpClientInstrumentation(options => options.RecordException = true)
+                .AddNpgsql()
+                .AddOtlpExporter(options =>
+                {
+                    options.Endpoint = endpoint;
+                    options.Protocol = otlpProtocol;
+                }))
+            .WithMetrics(metrics => metrics
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddRuntimeInstrumentation()
+                .AddNpgsqlInstrumentation()
+                .AddOtlpExporter(options =>
+                {
+                    options.Endpoint = endpoint;
+                    options.Protocol = otlpProtocol;
+                }));
+    }
 
     var app = builder.Build();
 
@@ -165,6 +244,7 @@ catch (HostAbortedException)
 catch (Exception exception)
 {
     Log.Fatal(exception, "Application terminated unexpectedly");
+    Environment.ExitCode = 1;
 }
 finally
 {

@@ -69,10 +69,10 @@ public sealed class RoleBasedAccessControlTests
 
         var conversations = await new GetConversationsQueryHandler(db, roleService)
             .ExecuteAsync(
-                new GetConversationsQuery(admin.Id),
+                new GetConversationsQuery(admin.Id, 1, 20),
                 CancellationToken.None);
 
-        Assert.Contains(conversations, item => item.Id == conversation.Id);
+        Assert.Contains(conversations.Items, item => item.Id == conversation.Id);
 
         await new DestroyConversationCommandHandler(db, roleService)
             .ExecuteAsync(
@@ -154,8 +154,8 @@ public sealed class RoleBasedAccessControlTests
                 null,
                 null,
                 null,
-                20,
-                0),
+                1,
+                20),
             CancellationToken.None);
         var detail = await new GetAuditLogByIdQueryHandler(db, roleService).ExecuteAsync(
             new GetAuditLogByIdQuery(admin.Id, auditLog.Id),
@@ -191,8 +191,8 @@ public sealed class RoleBasedAccessControlTests
                 null,
                 null,
                 null,
-                20,
-                0),
+                1,
+                20),
             CancellationToken.None));
         await Assert.ThrowsAsync<ForbiddenOperationException>(() => detailHandler.ExecuteAsync(
             new GetAuditLogByIdQuery(user.Id, Guid.NewGuid()),

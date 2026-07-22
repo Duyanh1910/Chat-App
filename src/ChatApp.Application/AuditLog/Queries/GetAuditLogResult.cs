@@ -1,12 +1,5 @@
 namespace ChatApp.Application.AuditLog.Queries;
 
-/// <summary>A page of audit logs.</summary>
-public sealed record GetAuditLogsResult(
-    IReadOnlyCollection<GetAuditLogResult> Items,
-    int Limit,
-    int Offset,
-    int Total);
-
 /// <summary>An audited persistence change.</summary>
 public sealed record GetAuditLogResult(
     Guid Id,
