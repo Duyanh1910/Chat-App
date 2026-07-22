@@ -1,5 +1,5 @@
+using ChatApp.Application.Common.Interfaces;
 using ChatApp.Application.Messages.Queries.GetAttachment;
-using ChatApp.Application.Messages.Services;
 using ChatApp.WebApi.Authentication;
 using FastEndpoints;
 

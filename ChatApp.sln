@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatApp.Domain.UnitTests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatApp.Api.IntegrationTests", "tests\ChatApp.Api.IntegrationTests\ChatApp.Api.IntegrationTests.csproj", "{155988E0-CD42-46D4-ACC6-8B115F500778}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatApp.Infrastructure.UnitTests", "tests\ChatApp.Infrastructure.UnitTests\ChatApp.Infrastructure.UnitTests.csproj", "{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{155988E0-CD42-46D4-ACC6-8B115F500778}.Release|x64.Build.0 = Release|Any CPU
 		{155988E0-CD42-46D4-ACC6-8B115F500778}.Release|x86.ActiveCfg = Release|Any CPU
 		{155988E0-CD42-46D4-ACC6-8B115F500778}.Release|x86.Build.0 = Release|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Debug|x64.Build.0 = Debug|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Debug|x86.Build.0 = Debug|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Release|x64.ActiveCfg = Release|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Release|x64.Build.0 = Release|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Release|x86.ActiveCfg = Release|Any CPU
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{2F123025-4C95-4BE6-9CA1-73469B33818F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{2CD2C574-E00A-4CE8-AFE0-CBE2890D20A1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{155988E0-CD42-46D4-ACC6-8B115F500778} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{8E58F1D0-AD7A-4D8E-A49C-748B99137DD2} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

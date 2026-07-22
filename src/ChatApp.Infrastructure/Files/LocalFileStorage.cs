@@ -1,5 +1,5 @@
 using System.Globalization;
-using ChatApp.Application.Messages.Services;
+using ChatApp.Application.Common.Interfaces;
 
 namespace ChatApp.Infrastructure.Files;
 

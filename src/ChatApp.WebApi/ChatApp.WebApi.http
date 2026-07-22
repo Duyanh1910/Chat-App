@@ -117,7 +117,7 @@ Please see the attached file.
 Content-Disposition: form-data; name="attachments"; filename="sample-attachment.txt"
 Content-Type: text/plain
 
-< ./sample-attachment.txt
+< ../../tests/Fixtures/sample-attachment.txt
 --ChatAppBoundary--
 
 ### List the newest message page; pass nextCursor as cursor to load older messages

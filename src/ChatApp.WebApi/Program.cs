@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using ChatApp.Application;
-using ChatApp.Application.Common.Options;
 using ChatApp.Application.Conversations.Commands.CreateConversation;
 using ChatApp.Application.Messages.Realtime;
 using ChatApp.Infrastructure;
@@ -14,6 +13,8 @@ using ChatApp.WebApi.Hubs;
 using ChatApp.WebApi.Middleware;
 using ChatApp.WebApi.Realtime;
 using FastEndpoints;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -92,16 +93,25 @@ try
                     AutoReplenishment = true
                 }));
     });
+
+    if (!builder.Environment.IsEnvironment("Testing"))
+    {
+        builder.Services.AddHangfire(configuration => configuration
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UsePostgreSqlStorage(options =>
+                options.UseNpgsqlConnection(
+                    builder.Configuration.GetConnectionString("Database"))));
+
+        builder.Services.AddHangfireServer();
+    }
     builder.Services.AddExceptionHandler<ApiExceptionHandler>();
     builder.Services.AddProblemDetails();
     builder.Services.AddRazorPages();
     builder.Services.AddHealthChecks()
         .AddCheck<HealthCheckEndpoint>("database");
     builder.Services.AddOpenApi();
-    builder.Services.AddOptions<MailOptions>()
-        .Bind(builder.Configuration.GetSection(MailOptions.SectionName))
-        .ValidateDataAnnotations()
-        .ValidateOnStart();
 
     var otlpEndpoint = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
 
@@ -218,6 +228,14 @@ try
     if (app.Environment.IsDevelopment())
     {
         app.MapOpenApi();
+    }
+
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        var backgroundJobClient = app.Services.GetRequiredService<IBackgroundJobClient>();
+        backgroundJobClient.Schedule(
+            () => Console.WriteLine("Hello"),
+            TimeSpan.FromSeconds(10));
     }
 
     app.MapHub<ChatHub>("/hubs/chat", options =>

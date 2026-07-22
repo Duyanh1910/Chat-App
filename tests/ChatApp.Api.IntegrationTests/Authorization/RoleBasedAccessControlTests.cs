@@ -1,4 +1,4 @@
-using ChatApp.Application.AuditLog.Queries;
+using ChatApp.Application.AuditLogs.Queries;
 using ChatApp.Application.Authentication.Commands.Login;
 using ChatApp.Application.Authorization;
 using ChatApp.Application.Common.Exceptions;

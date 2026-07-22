@@ -24,6 +24,8 @@ public sealed class JoinInvitationLinkCommandHandler(IApplicationDbContext db)
         var hashed = InviteTokenService.Hash(command.Token);
 
         var invitation = await db.ConversationInvitations
+            .Include(candidate => candidate.Conversation)
+            .ThenInclude(conversation => conversation.Participants)
             .SingleOrDefaultAsync(
                 candidate => candidate.Token == hashed,
                 cancellationToken);
@@ -46,25 +48,15 @@ public sealed class JoinInvitationLinkCommandHandler(IApplicationDbContext db)
             throw new InvalidRequestException("Invitation is not available.");
         }
 
-        var isParticipant = await db.ConversationParticipants
-            .AsNoTracking()
-            .AnyAsync(
-                participant =>
-                    participant.ConversationId == invitation.ConversationId &&
-                    participant.UserId == command.RequestedByUserId,
-                cancellationToken);
+        var isParticipant = invitation.Conversation.Participants.Any(
+            participant => participant.UserId == command.RequestedByUserId);
 
         if (isParticipant)
         {
             throw new ResourceConflictException("User already in this conversation group.");
         }
 
-        var participant = new ConversationParticipant(
-            invitation.ConversationId,
-            command.RequestedByUserId,
-            ConversationRole.Member);
-
-        db.ConversationParticipants.Add(participant);
+        var participant = invitation.Conversation.AddParticipant(command.RequestedByUserId);
         invitation.MarkUsed(now);
         await db.SaveChangesAsync(cancellationToken);
 

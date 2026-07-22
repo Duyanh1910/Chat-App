@@ -36,17 +36,16 @@ public sealed class CreateConversationCommandHandler(IApplicationDbContext db)
 
         var conversation = new Conversation(command.Type, command.CreatedById, command.Name);
 
-        db.Conversations.Add(conversation);
-
         foreach (var participantId in participantIds)
         {
             var role = participantId == command.CreatedById && command.Type == ConversationType.Group
                 ? ConversationRole.Owner
                 : ConversationRole.Member;
 
-            db.ConversationParticipants.Add(
-                new ConversationParticipant(conversation.Id, participantId, role));
+            conversation.AddParticipant(participantId, role);
         }
+
+        db.Conversations.Add(conversation);
 
         await db.SaveChangesAsync(cancellationToken);
 

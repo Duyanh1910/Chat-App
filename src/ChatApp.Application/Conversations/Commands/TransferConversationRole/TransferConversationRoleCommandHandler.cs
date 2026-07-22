@@ -70,26 +70,13 @@ public sealed class TransferConversationRoleCommandHandler(
             return CreateResult(command, previousRole);
         }
 
-        if (command.Role == ConversationRole.Owner)
+        if (previousRole == ConversationRole.Owner && command.Role != ConversationRole.Owner)
         {
-            var currentOwner = conversation.Participants
-                .SingleOrDefault(participant => participant.Role == ConversationRole.Owner);
-
-            targetParticipant.ChangeRole(ConversationRole.Owner);
-            currentOwner?.ChangeRole(ConversationRole.Admin);
-        }
-        else
-        {
-            if (previousRole == ConversationRole.Owner)
-            {
-                throw new InvalidRequestException(
-                    "Transfer ownership before changing the current owner's role.");
-            }
-
-            targetParticipant.ChangeRole(command.Role);
+            throw new InvalidRequestException(
+                "Transfer ownership before changing the current owner's role.");
         }
 
-        conversation.MarkActive();
+        conversation.ChangeParticipantRole(command.TargetUserId, command.Role);
         await db.SaveChangesAsync(cancellationToken);
 
         return CreateResult(command, previousRole);

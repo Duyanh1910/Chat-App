@@ -1,6 +1,8 @@
+using ChatApp.Application.Common.Auditing;
 using ChatApp.Application.Common.Interfaces;
 using ChatApp.Infrastructure.Authentication;
-using ChatApp.Application.Messages.Services;
+using ChatApp.Infrastructure.Auditing;
+using ChatApp.Infrastructure.Email;
 using ChatApp.Infrastructure.Files;
 using ChatApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +26,12 @@ public static class DependencyInjection
         services.AddScoped<IApplicationDbContext>(provider =>
             provider.GetRequiredService<ApplicationDbContext>());
         services.AddScoped<IPasswordVerifier, AspNetCorePasswordVerifier>();
+        services.AddScoped<IAuditTrailSession, EfCoreAuditTrailSession>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddOptions<MailOptions>()
+            .Bind(configuration.GetSection(MailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         var storageRoot = configuration["FileStorage:RootPath"] ?? "Storage/Uploads";
         services.AddSingleton<IFileStorage>(

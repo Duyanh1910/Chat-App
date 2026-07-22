@@ -66,13 +66,7 @@ public sealed class AddConversationMemberCommandHandler(
             throw new ResourceNotFoundException("The target user was not found.");
         }
 
-        var participant = new ConversationParticipant(
-            conversation.Id,
-            user.Id,
-            ConversationRole.Member);
-
-        db.ConversationParticipants.Add(participant);
-        conversation.MarkActive();
+        var participant = conversation.AddParticipant(user.Id);
         await db.SaveChangesAsync(cancellationToken);
 
         return new AddConversationMemberResult(

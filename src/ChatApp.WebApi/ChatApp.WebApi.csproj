@@ -6,8 +6,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Audit.NET" />
     <PackageReference Include="FastEndpoints" />
+    <PackageReference Include="Hangfire.AspNetCore" />
+    <PackageReference Include="Hangfire.Core" />
+    <PackageReference Include="Hangfire.PostgreSql" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>

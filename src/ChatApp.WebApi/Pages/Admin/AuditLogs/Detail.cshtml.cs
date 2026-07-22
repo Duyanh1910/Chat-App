@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using ChatApp.Application.AuditLog.Queries;
+using ChatApp.Application.AuditLogs.Queries;
 using ChatApp.Domain.Entities;
 using ChatApp.WebApi.Authentication;
 using Microsoft.AspNetCore.Authorization;

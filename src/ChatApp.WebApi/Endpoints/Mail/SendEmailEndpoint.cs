@@ -1,5 +1,5 @@
 using ChatApp.Application.Common.Interfaces;
-using ChatApp.Application.Mail.Command;
+using ChatApp.Application.Mail.Commands.SendEmail;
 using ChatApp.WebApi.Authentication;
 using ChatApp.WebApi.Endpoints.Messages;
 using FastEndpoints;

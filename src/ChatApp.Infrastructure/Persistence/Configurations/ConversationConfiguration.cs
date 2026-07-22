@@ -33,5 +33,8 @@ public sealed class ConversationConfiguration : IEntityTypeConfiguration<Convers
             .WithMany(user => user.CreatedConversations)
             .HasForeignKey(conversation => conversation.CreatedById)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Navigation(conversation => conversation.Participants)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

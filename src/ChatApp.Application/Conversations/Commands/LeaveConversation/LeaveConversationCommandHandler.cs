@@ -58,7 +58,7 @@ public sealed class LeaveConversationCommandHandler(IApplicationDbContext db)
                     "The new owner was not found in the conversation.");
             }
 
-            successor.ChangeRole(ConversationRole.Owner);
+            conversation.ChangeParticipantRole(successor.UserId, ConversationRole.Owner);
         }
         else if (command.TransferOwnershipToUserId is not null)
         {
@@ -72,8 +72,7 @@ public sealed class LeaveConversationCommandHandler(IApplicationDbContext db)
         }
         else
         {
-            db.ConversationParticipants.Remove(participant);
-            conversation.MarkActive();
+            conversation.RemoveParticipant(participant.UserId);
         }
 
         await db.SaveChangesAsync(cancellationToken);

@@ -69,8 +69,7 @@ public sealed class KickConversationMemberCommandHandler(
             throw new ForbiddenOperationException("You do not have permission to remove this participant.");
         }
 
-        db.ConversationParticipants.Remove(target);
-        conversation.MarkActive();
+        conversation.RemoveParticipant(target.UserId);
         await db.SaveChangesAsync(cancellationToken);
 
         return new KickConversationMemberResult(command.ConversationId, command.TargetUserId);

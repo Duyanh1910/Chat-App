@@ -1,11 +1,11 @@
 using System.Globalization;
-using ChatApp.Application.AuditLog.Queries;
+using ChatApp.Application.AuditLogs.Queries;
 using ChatApp.Application.Common.Pagination;
 using ChatApp.Domain.Entities;
 using ChatApp.Domain.Enums;
 using ChatApp.WebApi.Authentication;
-using ChatApp.WebApi.Diagnostic.AuditLog;
-using ChatApp.WebApi.Diagnostic.AuditLog.Index;
+using ChatApp.WebApi.Endpoints.Admin.AuditLogs;
+using ChatApp.WebApi.Endpoints.Admin.AuditLogs.Index;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
