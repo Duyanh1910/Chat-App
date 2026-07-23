@@ -18,6 +18,7 @@ using AuditLogEntity = ChatApp.Domain.Entities.AuditLog;
 
 namespace ChatApp.Api.IntegrationTests.Endpoints.Admin.AuditLogs;
 
+[Collection(WebApplicationFactoryTestGroup.Name)]
 public sealed class AuditLogRazorPageTests
 {
     [Fact]

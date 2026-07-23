@@ -1,0 +1,39 @@
+meta {
+  name: Export Selected Tables
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/database/export
+  body: json
+  auth: inherit
+}
+
+headers {
+  content-type: application/json
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "exportEntireDatabase": false,
+    "outputFileName": "chatapp-selected.dump",
+    "tables": [
+      "users",
+      "messages"
+    ],
+    "excludeDataTables": [
+      "messages"
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+assert {
+  $res.status: 200
+}

@@ -87,7 +87,7 @@ try
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions
                 {
-                    PermitLimit = 5,
+                    PermitLimit = 10,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                     AutoReplenishment = true
@@ -219,10 +219,13 @@ try
     {
         options.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
         options.Endpoints.ShortNames = true;
-        options.Endpoints.Configurator = ep =>
+        if (!app.Environment.IsEnvironment("Testing"))
         {
-            ep.Throttle(hitLimit: 360, durationSeconds: 60);
-        };
+            options.Endpoints.Configurator = ep =>
+            {
+                ep.Throttle(hitLimit: 360, durationSeconds: 60);
+            };
+        }
     });
 
     if (app.Environment.IsDevelopment())
