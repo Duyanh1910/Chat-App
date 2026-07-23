@@ -26,8 +26,21 @@ pnpm install
 cd ..
 ```
 
-Cấu hình `ConnectionStrings:Database` bằng user secrets, biến môi trường hoặc file
-appsettings local không commit. Ví dụ biến môi trường:
+Tạo cấu hình local từ file mẫu rồi thay các giá trị `change-me` và
+`your-*` bằng thông tin của môi trường đang chạy:
+
+```bash
+cp src/ChatApp.WebApi/appsettings.example.json \
+  src/ChatApp.WebApi/appsettings.Development.json
+```
+
+`ConnectionStrings:Database` và toàn bộ nhóm `Mail` là bắt buộc. Endpoint
+OpenTelemetry là tùy chọn; để `OTEL_EXPORTER_OTLP_ENDPOINT` rỗng nếu không chạy
+OTLP collector. File `appsettings.Development.json` được Git bỏ qua và không được
+commit.
+
+Cũng có thể cấu hình bằng user secrets hoặc biến môi trường. Với biến môi trường,
+dùng hai dấu gạch dưới (`__`) cho các key lồng nhau, ví dụ:
 
 ```bash
 export ConnectionStrings__Database='Host=localhost;Port=5432;Database=chat_app;Username=postgres;Password=your-password'
