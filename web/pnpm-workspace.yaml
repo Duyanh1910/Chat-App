@@ -1,0 +1,14 @@
+packages: []
+
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - react-doctor@0.8.1
+  - oxlint-plugin-react-doctor@0.8.1
+  - deslop-js@0.8.1
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 10080
+blockExoticSubdeps: true
+
+allowBuilds:
+  esbuild: true
+  msw: false
