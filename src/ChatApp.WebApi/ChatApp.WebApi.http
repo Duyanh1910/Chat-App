@@ -196,9 +196,48 @@ GET {{baseUrl}}/api/audit-logs?userId={{participantId}}&username=an&eventType=Mo
 ### Admin: get full audit log details including the actor username
 GET {{baseUrl}}/api/audit-logs/{{auditLogId}}
 
+### Admin: get database information
+GET {{baseUrl}}/api/database
+
+### Admin: list public database tables and their field/key counts
+GET {{baseUrl}}/api/database/tables
+
+### Admin: export the entire database, retaining audit_logs schema without rows
+POST {{baseUrl}}/api/database/export
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "exportEntireDatabase": true,
+  "outputFileName": "chatapp-entire.dump",
+  "tables": [],
+  "excludeDataTables": [
+    "audit_logs"
+  ]
+}
+
+### Admin: export selected tables, retaining messages schema without rows
+POST {{baseUrl}}/api/database/export
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "exportEntireDatabase": false,
+  "outputFileName": "chatapp-selected.dump",
+  "tables": [
+    "users",
+    "messages"
+  ],
+  "excludeDataTables": [
+    "messages"
+  ]
+}
+
 ### Admin Razor UI (open in a browser after logging in with a system Admin account)
+# {{baseUrl}}/admin
 # {{baseUrl}}/admin/audit-logs
 # {{baseUrl}}/admin/audit-logs/{{auditLogId}}
+# {{baseUrl}}/admin/database
 
 ### Logout and revoke the current session
 POST {{baseUrl}}/api/auth/logout

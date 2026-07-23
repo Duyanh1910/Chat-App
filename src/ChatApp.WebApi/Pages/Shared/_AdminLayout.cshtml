@@ -1,0 +1,38 @@
+@{
+    var currentPath = Context.Request.Path;
+    var isDashboard = currentPath.Equals(new PathString("/admin")) ||
+        currentPath.Equals(new PathString("/admin/"));
+    var isAuditLog = currentPath.StartsWithSegments("/admin/audit-logs");
+    var isDatabase = currentPath.StartsWithSegments("/admin/database");
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - ChatApp Admin</title>
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/admin">ChatApp <span>Admin</span></a>
+        <nav aria-label="Điều hướng chính">
+            <a class="@(isDashboard ? "active" : null)"
+               aria-current="@(isDashboard ? "page" : null)"
+               href="/admin">Dashboard</a>
+            <a class="@(isAuditLog ? "active" : null)"
+               aria-current="@(isAuditLog ? "page" : null)"
+               href="/admin/audit-logs">Audit log</a>
+            <a class="@(isDatabase ? "active" : null)"
+               aria-current="@(isDatabase ? "page" : null)"
+               href="/admin/database">Database</a>
+            <a href="/chat">Quay lại ChatApp</a>
+        </nav>
+    </header>
+    <main class="page-shell">
+        @RenderBody()
+    </main>
+    <footer class="site-footer">Khu vực quản trị · Chỉ dành cho system Admin</footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

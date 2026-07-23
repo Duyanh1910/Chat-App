@@ -1,0 +1,36 @@
+meta {
+  name: Export Entire Database
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/database/export
+  body: json
+  auth: inherit
+}
+
+headers {
+  content-type: application/json
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "exportEntireDatabase": true,
+    "outputFileName": "chatapp-entire.dump",
+    "tables": [],
+    "excludeDataTables": [
+      "audit_logs"
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+assert {
+  $res.status: 200
+}
