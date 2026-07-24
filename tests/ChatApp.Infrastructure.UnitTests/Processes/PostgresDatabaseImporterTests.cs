@@ -101,6 +101,14 @@ public sealed class PostgresDatabaseImporterTests
         Assert.Equal(
             "The database import process failed.",
             exception.Message);
+        Assert.Equal(
+            $"pg_restore exited with code 1.{Environment.NewLine}" +
+            $"{Environment.NewLine}restore failed",
+            exception.DiagnosticDetails);
+        Assert.DoesNotContain(
+            "secret",
+            exception.DiagnosticDetails,
+            StringComparison.Ordinal);
         Assert.NotNull(executor.StagedArchivePath);
         Assert.False(File.Exists(executor.StagedArchivePath));
     }

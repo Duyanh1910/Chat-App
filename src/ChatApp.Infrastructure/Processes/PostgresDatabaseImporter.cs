@@ -80,7 +80,10 @@ public sealed partial class PostgresDatabaseImporter : IDatabaseImporter
                     result.ExitCode,
                     result.StandardError);
                 throw new DatabaseImportException(
-                    "The database import process failed.");
+                    "The database import process failed.",
+                    diagnosticDetails: CreateDiagnosticDetails(
+                        $"pg_restore exited with code {result.ExitCode}.",
+                        result.StandardError));
             }
 
             if (!string.IsNullOrWhiteSpace(result.StandardError))
@@ -107,21 +110,30 @@ public sealed partial class PostgresDatabaseImporter : IDatabaseImporter
             LogPgRestoreStartFailure(_logger, exception);
             throw new DatabaseImportException(
                 "The pg_restore executable could not be started.",
-                exception);
+                exception,
+                CreateDiagnosticDetails(
+                    "Could not start pg_restore.",
+                    exception.Message));
         }
         catch (IOException exception)
         {
             LogImportFileIoFailure(_logger, exception);
             throw new DatabaseImportException(
                 "The database import file could not be read or staged.",
-                exception);
+                exception,
+                CreateDiagnosticDetails(
+                    "Could not read or stage the database import file.",
+                    exception.Message));
         }
         catch (UnauthorizedAccessException exception)
         {
             LogImportFileIoFailure(_logger, exception);
             throw new DatabaseImportException(
                 "The database import file could not be read or staged.",
-                exception);
+                exception,
+                CreateDiagnosticDetails(
+                    "Could not read or stage the database import file.",
+                    exception.Message));
         }
         finally
         {
@@ -145,7 +157,10 @@ public sealed partial class PostgresDatabaseImporter : IDatabaseImporter
             LogPgRestoreLocatorTimeout(_logger);
             throw new DatabaseImportException(
                 "Locating pg_restore on the server timed out.",
-                exception);
+                exception,
+                CreateDiagnosticDetails(
+                    "Locating pg_restore timed out.",
+                    exception.Message));
         }
 
         if (lookup.ExecutablePath is null)
@@ -155,7 +170,10 @@ public sealed partial class PostgresDatabaseImporter : IDatabaseImporter
                 lookup.LocatorCommand,
                 lookup.StandardError);
             throw new DatabaseImportException(
-                "pg_restore was not found on the server PATH.");
+                "pg_restore was not found on the server PATH.",
+                diagnosticDetails: CreateDiagnosticDetails(
+                    lookup.LocatorCommand,
+                    lookup.StandardError));
         }
 
         return lookup.ExecutablePath;
@@ -187,6 +205,15 @@ public sealed partial class PostgresDatabaseImporter : IDatabaseImporter
 
         arguments.Add(archivePath);
         return arguments;
+    }
+
+    private static string CreateDiagnosticDetails(
+        string summary,
+        string? details)
+    {
+        return string.IsNullOrWhiteSpace(details)
+            ? summary
+            : $"{summary}{Environment.NewLine}{Environment.NewLine}{details.Trim()}";
     }
 
     private static string CreateTemporaryArchivePath()

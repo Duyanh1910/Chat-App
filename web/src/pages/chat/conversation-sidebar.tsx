@@ -1,11 +1,17 @@
 import { useMutation } from "@tanstack/react-query"
-import { LogOutIcon, MessageCircleMoreIcon, PlusIcon } from "lucide-react"
+import {
+  LogOutIcon,
+  MessageCircleMoreIcon,
+  PlusIcon,
+  ShieldCheckIcon,
+} from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button-variants"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -71,15 +77,26 @@ export function ConversationSidebar({
             </Badge>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Đăng xuất"
-          onClick={() => logoutMutation.mutate()}
-          disabled={logoutMutation.isPending}
-        >
-          <LogOutIcon />
-        </Button>
+        <div className="flex items-center gap-1">
+          {session.roles.includes("Admin") ? (
+            <a
+              className={buttonVariants({ variant: "ghost", size: "icon" })}
+              href="/admin"
+              aria-label="Mở trang quản trị"
+            >
+              <ShieldCheckIcon />
+            </a>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Đăng xuất"
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+          >
+            <LogOutIcon />
+          </Button>
+        </div>
       </div>
       <Separator />
 

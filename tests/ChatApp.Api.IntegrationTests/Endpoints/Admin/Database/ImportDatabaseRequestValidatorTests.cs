@@ -1,80 +1,78 @@
-using ChatApp.WebApi.Endpoints.Admin.Database.Export;
+using ChatApp.WebApi.Endpoints.Admin.Database.Import;
+using Microsoft.AspNetCore.Http;
 
 namespace ChatApp.Api.IntegrationTests.Endpoints.Admin.Database;
 
 public sealed class ImportDatabaseRequestValidatorTests
 {
-    private readonly ExportDatabaseRequestValidator _validator = new();
+    private readonly ImportDatabaseRequestValidator _validator = new();
 
-    [Fact]
-    public async Task ValidateAsync_AcceptsEntireDatabaseWithExcludedData()
+    [Theory]
+    [InlineData("backup.dump")]
+    [InlineData("BACKUP.DUMP")]
+    public async Task ValidateAsync_AcceptsNonEmptyDump(string fileName)
     {
         var result = await _validator.ValidateAsync(
-            new ExportDatabaseRequest
+            new ImportDatabaseRequest
             {
-                ExportEntireDatabase = true,
-                OutputFileName = "nightly-backup.dump",
-                ExcludeDataTables = ["audit_logs"]
+                File = CreateFile(fileName, [1])
             });
 
         Assert.True(result.IsValid);
     }
 
     [Fact]
-    public async Task ValidateAsync_AcceptsSelectedTablesWithSubsetExcluded()
+    public async Task ValidateAsync_RejectsEmptyFile()
     {
         var result = await _validator.ValidateAsync(
-            new ExportDatabaseRequest
+            new ImportDatabaseRequest
             {
-                ExportEntireDatabase = false,
-                Tables = ["users", "messages"],
-                ExcludeDataTables = ["messages"]
-            });
-
-        Assert.True(result.IsValid);
-    }
-
-    [Fact]
-    public async Task ValidateAsync_RejectsExcludedDataOutsideSelection()
-    {
-        var result = await _validator.ValidateAsync(
-            new ExportDatabaseRequest
-            {
-                ExportEntireDatabase = false,
-                Tables = ["users"],
-                ExcludeDataTables = ["messages"]
+                File = CreateFile("backup.dump", [])
             });
 
         Assert.False(result.IsValid);
         Assert.Contains(
             result.Errors,
-            failure => failure.ErrorMessage.Contains(
-                "must also be selected",
-                StringComparison.Ordinal));
+            failure => failure.ErrorMessage == "File cannot be empty.");
     }
 
     [Fact]
-    public async Task ValidateAsync_RejectsTablesInEntireDatabaseMode()
+    public async Task ValidateAsync_RejectsMissingFile()
     {
         var result = await _validator.ValidateAsync(
-            new ExportDatabaseRequest
+            new ImportDatabaseRequest
             {
-                ExportEntireDatabase = true,
-                Tables = ["users"]
+                File = null!
             });
 
         Assert.False(result.IsValid);
+        Assert.Contains(
+            result.Errors,
+            failure => failure.ErrorMessage == "File is required.");
     }
 
     [Fact]
-    public async Task ValidateAsync_RejectsEmptySelectedTableList()
+    public async Task ValidateAsync_RejectsNonDumpFile()
     {
         var result = await _validator.ValidateAsync(
-            new ExportDatabaseRequest
+            new ImportDatabaseRequest
             {
-                ExportEntireDatabase = false
+                File = CreateFile("backup.sql", [1])
             });
 
         Assert.False(result.IsValid);
+        Assert.Contains(
+            result.Errors,
+            failure => failure.ErrorMessage == "Only .dump file is accepted.");
+    }
+
+    private static FormFile CreateFile(string fileName, byte[] content)
+    {
+        return new FormFile(
+            new MemoryStream(content),
+            0,
+            content.Length,
+            "File",
+            fileName);
     }
 }
