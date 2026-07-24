@@ -2,7 +2,7 @@ using ChatApp.WebApi.Endpoints.Admin.Database.Export;
 
 namespace ChatApp.Api.IntegrationTests.Endpoints.Admin.Database;
 
-public sealed class ExportDatabaseRequestValidatorTests
+public sealed class ImportDatabaseRequestValidatorTests
 {
     private readonly ExportDatabaseRequestValidator _validator = new();
 

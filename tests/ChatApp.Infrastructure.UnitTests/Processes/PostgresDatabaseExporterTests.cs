@@ -18,8 +18,7 @@ public sealed class PostgresDatabaseExporterTests
             executor,
             NullLogger<PostgresDatabaseExporter>.Instance,
             "Host=localhost;Port=5432;Database=chat_app;" +
-            "Username=postgres;Password=secret;SSL Mode=Disable",
-            TimeSpan.FromMinutes(10));
+            "Username=postgres;Password=secret;SSL Mode=Disable");
 
         var result = await exporter.ExportAsync(
             new DatabaseExportDefinition(
@@ -51,9 +50,7 @@ public sealed class PostgresDatabaseExporterTests
         Assert.Equal(
             "secret",
             executor.PgDumpOptions?.EnvironmentVariables?["PGPASSWORD"]);
-        Assert.Equal(
-            TimeSpan.FromMinutes(10),
-            executor.PgDumpOptions?.Timeout);
+        Assert.Null(executor.PgDumpOptions?.Timeout);
         Assert.DoesNotContain(
             "secret",
             executor.PgDumpCommand,
@@ -67,8 +64,7 @@ public sealed class PostgresDatabaseExporterTests
         var exporter = new PostgresDatabaseExporter(
             executor,
             NullLogger<PostgresDatabaseExporter>.Instance,
-            "Host=localhost;Database=chat_app;Username=postgres",
-            TimeSpan.FromMinutes(10));
+            "Host=localhost;Database=chat_app;Username=postgres");
 
         var exception = await Assert.ThrowsAsync<DatabaseExportException>(() =>
             exporter.ExportAsync(
