@@ -1,0 +1,31 @@
+meta {
+  name: Import Database
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/database/import
+  body: multipartForm
+  auth: inherit
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:multipart-form {
+  File: @file(Database/chatapp-entire.dump) @contentType(application/octet-stream)
+  wipeBeforeImport: true
+  ignoreError: true
+  runMigrationAfterImport: false
+}
+
+assert {
+  $res.status: 200
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

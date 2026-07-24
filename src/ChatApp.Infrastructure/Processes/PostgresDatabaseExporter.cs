@@ -1,46 +1,26 @@
 using System.ComponentModel;
-using System.Globalization;
 using ChatApp.Application.Common.Exceptions;
 using ChatApp.Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace ChatApp.Infrastructure.Processes;
 
 public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
 {
-    private static readonly TimeSpan LocatorTimeout = TimeSpan.FromSeconds(5);
-
     private readonly ICommandExecutor _executor;
     private readonly ILogger<PostgresDatabaseExporter> _logger;
-    private readonly NpgsqlConnectionStringBuilder _connection;
-    private readonly TimeSpan _exportTimeout;
-    private readonly string _host;
-    private readonly string _username;
-    private readonly string _database;
+    private readonly PostgresProcessContext _postgres;
 
     public PostgresDatabaseExporter(
         ICommandExecutor executor,
         ILogger<PostgresDatabaseExporter> logger,
-        string connectionString,
-        TimeSpan exportTimeout)
+        string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        if (exportTimeout <= TimeSpan.Zero)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(exportTimeout),
-                "Database export timeout must be greater than zero.");
-        }
-
         _executor = executor;
         _logger = logger;
-        _connection = new NpgsqlConnectionStringBuilder(connectionString);
-        _exportTimeout = exportTimeout;
-        _host = RequireConnectionValue(_connection.Host, "Host");
-        _username = RequireConnectionValue(_connection.Username, "Username");
-        _database = RequireConnectionValue(_connection.Database, "Database");
+        _postgres = new PostgresProcessContext(executor, connectionString);
     }
 
     public async Task<DatabaseExportFile> ExportAsync(
@@ -55,7 +35,7 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
         {
             var pgDumpPath = await LocatePgDumpAsync(cancellationToken);
             var arguments = BuildArguments(definition);
-            var environment = BuildEnvironmentVariables();
+            var environment = _postgres.CreateEnvironmentVariables();
             var tempFilePath = Path.Combine(
                 Path.GetTempPath(),
                 $"chatapp-{Guid.NewGuid():N}.dump");
@@ -76,9 +56,7 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
                 command: "pg_dump --format=custom [connection redacted]",
                 arguments,
                 output,
-                new CommandExecutionOptions(
-                    environment,
-                    _exportTimeout),
+                new CommandExecutionOptions(environment),
                 cancellationToken);
 
             if (result.ExitCode != 0)
@@ -113,13 +91,6 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
         {
             throw;
         }
-        catch (TimeoutException exception)
-        {
-            LogPgDumpTimeout(_logger, _exportTimeout);
-            throw new DatabaseExportException(
-                "The database export timed out.",
-                exception);
-        }
         catch (Win32Exception exception)
         {
             LogPgDumpStartFailure(_logger, exception);
@@ -146,39 +117,33 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
     private async Task<string> LocatePgDumpAsync(
         CancellationToken cancellationToken)
     {
-        var locator = OperatingSystem.IsWindows()
-            ? "where.exe"
-            : "which";
-        var displayCommand = OperatingSystem.IsWindows()
-            ? "where pg_dump"
-            : "which pg_dump";
+        PostgresExecutableLookup lookup;
 
-        var result = await _executor.ExecuteAsync(
-            locator,
-            workingDirectory: null,
-            displayCommand,
-            ["pg_dump"],
-            new CommandExecutionOptions(Timeout: LocatorTimeout),
-            cancellationToken);
+        try
+        {
+            lookup = await _postgres.LocateExecutableAsync(
+                "pg_dump",
+                cancellationToken);
+        }
+        catch (TimeoutException exception)
+        {
+            LogPgDumpLocatorTimeout(_logger);
+            throw new DatabaseExportException(
+                "Locating pg_dump on the server timed out.",
+                exception);
+        }
 
-        var pgDumpPath = result.Output
-            .Split(
-                ['\r', '\n'],
-                StringSplitOptions.RemoveEmptyEntries |
-                StringSplitOptions.TrimEntries)
-            .FirstOrDefault(File.Exists);
-
-        if (result.ExitCode != 0 || pgDumpPath is null)
+        if (lookup.ExecutablePath is null)
         {
             LogPgDumpNotFound(
                 _logger,
-                displayCommand,
-                result.StandardError);
+                lookup.LocatorCommand,
+                lookup.StandardError);
             throw new DatabaseExportException(
                 "pg_dump was not found on the server PATH.");
         }
 
-        return pgDumpPath;
+        return lookup.ExecutablePath;
     }
 
     private List<string> BuildArguments(
@@ -188,17 +153,9 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
         [
             "--format=custom",
             "--no-owner",
-            "--no-privileges",
-            "--no-password",
-            "--host",
-            _host,
-            "--port",
-            _connection.Port.ToString(CultureInfo.InvariantCulture),
-            "--username",
-            _username,
-            "--dbname",
-            _database
+            "--no-privileges"
         ];
+        arguments.AddRange(_postgres.CreateConnectionArguments());
 
         if (definition.Tables is not null)
         {
@@ -220,39 +177,6 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
         return arguments;
     }
 
-    private Dictionary<string, string?> BuildEnvironmentVariables()
-    {
-        var environment = new Dictionary<string, string?>(
-            StringComparer.Ordinal)
-        {
-            ["PGSSLMODE"] = _connection.SslMode switch
-            {
-                SslMode.Disable => "disable",
-                SslMode.Allow => "allow",
-                SslMode.Prefer => "prefer",
-                SslMode.Require => "require",
-                SslMode.VerifyCA => "verify-ca",
-                SslMode.VerifyFull => "verify-full",
-                _ => throw new ArgumentOutOfRangeException(
-                    nameof(_connection.SslMode),
-                    _connection.SslMode,
-                    "Unsupported PostgreSQL SSL mode.")
-            }
-        };
-
-        if (!string.IsNullOrEmpty(_connection.Password))
-        {
-            environment["PGPASSWORD"] = _connection.Password;
-        }
-
-        if (!string.IsNullOrEmpty(_connection.RootCertificate))
-        {
-            environment["PGSSLROOTCERT"] = _connection.RootCertificate;
-        }
-
-        return environment;
-    }
-
     private static string QualifyPublicTablePattern(string table)
     {
         return $"{QuotePatternIdentifier("public")}." +
@@ -262,19 +186,6 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
     private static string QuotePatternIdentifier(string identifier)
     {
         return $"\"{identifier.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
-    }
-
-    private static string RequireConnectionValue(
-        string? value,
-        string name)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new ArgumentException(
-                $"The PostgreSQL connection string must contain {name}.");
-        }
-
-        return value;
     }
 
     [LoggerMessage(
@@ -297,10 +208,8 @@ public sealed partial class PostgresDatabaseExporter : IDatabaseExporter
     [LoggerMessage(
         EventId = 1302,
         Level = LogLevel.Error,
-        Message = "Database export exceeded the configured timeout of {Timeout}.")]
-    private static partial void LogPgDumpTimeout(
-        ILogger logger,
-        TimeSpan timeout);
+        Message = "Locating pg_dump on the server PATH timed out.")]
+    private static partial void LogPgDumpLocatorTimeout(ILogger logger);
 
     [LoggerMessage(
         EventId = 1303,

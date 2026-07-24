@@ -27,6 +27,8 @@ internal sealed partial class ApiExceptionHandler(ILogger<ApiExceptionHandler> l
                 (StatusCodes.Status502BadGateway, "Email delivery failed", "The email service is temporarily unavailable. Try again later."),
             DatabaseExportException =>
                 (StatusCodes.Status500InternalServerError, "Database export failed", "The database could not be exported. Try again later."),
+            DatabaseImportException =>
+                (StatusCodes.Status500InternalServerError, "Database import failed", "The database could not be imported. Try again later."),
             DbUpdateConcurrencyException =>
                 (StatusCodes.Status409Conflict, "Concurrency conflict", "The resource was changed by another request. Reload it and try again."),
             DbUpdateException =>

@@ -481,6 +481,143 @@ code {
     border-radius: 0 0 16px 16px;
 }
 
+.import-panel {
+    margin-top: 0;
+    border-top: 0;
+    border-radius: 0 0 16px 16px;
+}
+
+.import-body {
+    display: grid;
+    gap: 22px;
+    padding: 24px;
+}
+
+.import-options {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.import-options legend {
+    margin-bottom: 2px;
+    color: #3b455b;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.checkbox-option {
+    display: flex;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid #dbe1ec;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.checkbox-option:has(input:checked) {
+    border-color: #818cf8;
+    background: #f5f5ff;
+}
+
+.checkbox-option input,
+.import-confirmation input {
+    width: 17px;
+    height: 17px;
+    margin: 2px 0 0;
+    accent-color: #4f46e5;
+}
+
+.checkbox-option strong,
+.checkbox-option small {
+    display: block;
+}
+
+.checkbox-option strong {
+    font-size: 14px;
+}
+
+.checkbox-option small {
+    margin-top: 3px;
+    color: #727c90;
+    font-size: 12px;
+}
+
+.import-warning {
+    padding: 13px 14px;
+    border: 1px solid #f4d58a;
+    border-radius: 10px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 13px;
+}
+
+.import-confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #35405a;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.import-body .validation-summary {
+    margin: 0;
+}
+
+.import-button {
+    width: fit-content;
+    min-width: 178px;
+}
+
+.import-result-dialog {
+    width: min(680px, calc(100% - 32px));
+    max-height: min(760px, calc(100vh - 32px));
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #dfe4ed;
+    border-radius: 16px;
+    color: #172033;
+    box-shadow: 0 24px 80px rgb(15 23 42 / 24%);
+}
+
+.import-result-dialog::backdrop {
+    background: rgb(15 23 42 / 54%);
+}
+
+.dialog-heading,
+.dialog-actions {
+    padding: 18px 22px;
+}
+
+.dialog-heading {
+    border-bottom: 1px solid #e8ebf2;
+}
+
+.dialog-heading h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.dialog-body {
+    max-height: 560px;
+    padding: 22px;
+    overflow: auto;
+}
+
+.dialog-body > p {
+    margin: 0;
+    color: #566078;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #e8ebf2;
+}
+
 .export-file-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1024,6 +1161,10 @@ pre code {
     }
 
     .export-button {
+        width: 100%;
+    }
+
+    .import-button {
         width: 100%;
     }
 

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
+using ChatApp.Application.Common.Exceptions;
 using ChatApp.Application.Common.Interfaces;
 using ChatApp.Application.Database.Queries.GetDatabaseInfo;
 using ChatApp.Application.Database.Queries.GetDatabaseTables;
@@ -53,7 +54,39 @@ public sealed class DatabaseManagementTests
             html,
             StringComparison.Ordinal);
         Assert.Contains("href=\"/admin\"", html, StringComparison.Ordinal);
-        Assert.Contains("PostgreSQL Bin", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "PostgreSQL custom archive",
+            html,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Admin_CanOpenManualImportTab()
+    {
+        using var factory = new DatabaseWebApplicationFactory();
+        using var client = factory.CreateClient();
+        await factory.SeedAsync();
+        AuthenticateAsAdmin(client, factory.AdminId);
+
+        using var response = await client.GetAsync(
+            "/admin/database?tab=import");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Manual Import", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"ImportFile\"", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "name=\"WipeBeforeImport\"",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "name=\"IgnoreImportErrors\"",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "name=\"RunMigrationAfterImport\"",
+            html,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -179,6 +212,72 @@ public sealed class DatabaseManagementTests
             factory.Exporter.Definition?.ExcludeDataTables);
     }
 
+    [Fact]
+    public async Task Admin_CanImportDump_AndSeeSuccessDialog()
+    {
+        using var factory = new DatabaseWebApplicationFactory();
+        using var client = factory.CreateClient();
+        await factory.SeedAsync();
+        AuthenticateAsAdmin(client, factory.AdminId);
+        var csrfToken = await GetCsrfTokenAsync(
+            client,
+            "/admin/database?tab=import");
+        using var content = CreateImportContent(
+            csrfToken,
+            wipeBeforeImport: true,
+            ignoreImportErrors: true);
+
+        using var response = await client.PostAsync(
+            "/admin/database?handler=Import",
+            content);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Import thành công", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "data-import-result-dialog",
+            html,
+            StringComparison.Ordinal);
+        Assert.Equal("backup.dump", factory.Importer.Definition?.FileName);
+        Assert.True(factory.Importer.Definition?.WipeBeforeImport);
+        Assert.True(factory.Importer.Definition?.IgnoreErrors);
+    }
+
+    [Fact]
+    public async Task FailedImport_ShowsDiagnosticDialog()
+    {
+        using var factory = new DatabaseWebApplicationFactory();
+        factory.Importer.Failure = new DatabaseImportException(
+            "The database import process failed.",
+            diagnosticDetails:
+                "pg_restore exited with code 1.\nrelation <messages> failed");
+        using var client = factory.CreateClient();
+        await factory.SeedAsync();
+        AuthenticateAsAdmin(client, factory.AdminId);
+        var csrfToken = await GetCsrfTokenAsync(
+            client,
+            "/admin/database?tab=import");
+        using var content = CreateImportContent(csrfToken);
+
+        using var response = await client.PostAsync(
+            "/admin/database?handler=Import",
+            content);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(
+            HttpStatusCode.InternalServerError,
+            response.StatusCode);
+        Assert.Contains("Import thất bại", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "The database import process failed.",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "relation &lt;messages&gt; failed",
+            html,
+            StringComparison.Ordinal);
+    }
+
     private static void AuthenticateAsAdmin(HttpClient client, Guid userId)
     {
         client.DefaultRequestHeaders.Add(
@@ -189,9 +288,11 @@ public sealed class DatabaseManagementTests
             Role.AdminName);
     }
 
-    private static async Task<string> GetCsrfTokenAsync(HttpClient client)
+    private static async Task<string> GetCsrfTokenAsync(
+        HttpClient client,
+        string path = "/admin/database")
     {
-        using var pageResponse = await client.GetAsync("/admin/database");
+        using var pageResponse = await client.GetAsync(path);
         var html = await pageResponse.Content.ReadAsStringAsync();
         var match = Regex.Match(
             html,
@@ -201,6 +302,31 @@ public sealed class DatabaseManagementTests
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
         Assert.True(match.Success, "The Razor anti-forgery token was not found.");
         return WebUtility.HtmlDecode(match.Groups[1].Value);
+    }
+
+    private static MultipartFormDataContent CreateImportContent(
+        string csrfToken,
+        bool wipeBeforeImport = false,
+        bool ignoreImportErrors = false)
+    {
+        var content = new MultipartFormDataContent();
+        content.Add(
+            new StringContent(csrfToken),
+            "__RequestVerificationToken");
+        content.Add(
+            new ByteArrayContent([1, 2, 3]),
+            "ImportFile",
+            "backup.dump");
+        content.Add(
+            new StringContent(wipeBeforeImport.ToString()),
+            "WipeBeforeImport");
+        content.Add(
+            new StringContent(ignoreImportErrors.ToString()),
+            "IgnoreImportErrors");
+        content.Add(
+            new StringContent(bool.FalseString),
+            "RunMigrationAfterImport");
+        return content;
     }
 
     private sealed class DatabaseWebApplicationFactory
@@ -217,6 +343,8 @@ public sealed class DatabaseManagementTests
         public Guid MemberId { get; private set; }
 
         public StubDatabaseExporter Exporter { get; } = new();
+
+        public StubDatabaseImporter Importer { get; } = new();
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -246,11 +374,13 @@ public sealed class DatabaseManagementTests
                 services.RemoveAll<IDatabaseReader>();
                 services.RemoveAll<IDatabaseTableReader>();
                 services.RemoveAll<IDatabaseExporter>();
+                services.RemoveAll<IDatabaseImporter>();
                 services.AddSingleton<IDatabaseReader>(
                     new StubDatabaseReader());
                 services.AddSingleton<IDatabaseTableReader>(
                     new StubDatabaseTableReader());
                 services.AddSingleton<IDatabaseExporter>(Exporter);
+                services.AddSingleton<IDatabaseImporter>(Importer);
 
                 services.AddAuthentication(options =>
                     {
@@ -335,6 +465,31 @@ public sealed class DatabaseManagementTests
                 new DatabaseExportFile(
                     new MemoryStream([4, 5, 6]),
                     3));
+        }
+    }
+
+    private sealed class StubDatabaseImporter : IDatabaseImporter
+    {
+        public DatabaseImportDefinition? Definition { get; private set; }
+
+        public DatabaseImportException? Failure { get; set; }
+
+        public Task<DatabaseImportOutcome> ImportAsync(
+            DatabaseImportDefinition definition,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Definition = definition;
+            if (Failure is not null)
+            {
+                throw Failure;
+            }
+
+            return Task.FromResult(
+                new DatabaseImportOutcome(
+                    "chatapp_integration",
+                    3,
+                    TimeSpan.FromMilliseconds(25)));
         }
     }
 

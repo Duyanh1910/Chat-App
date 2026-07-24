@@ -21,16 +21,16 @@ body:json {
     "outputFileName": "chatapp-entire.dump",
     "tables": [],
     "excludeDataTables": [
-      "audit_logs"
+      "AuditLogs"
     ]
   }
+}
+
+assert {
+  $res.status: 200
 }
 
 settings {
   encodeUrl: true
   timeout: 0
-}
-
-assert {
-  $res.status: 200
 }

@@ -42,23 +42,19 @@ public static class DependencyInjection
             new LocalFileStorage(Path.GetFullPath(storageRoot)));
         services.AddSingleton<ICommandExecutor, CommandExecutor>();
 
-        var exportTimeoutSeconds =
-            configuration.GetValue<int?>("DatabaseExport:TimeoutSeconds")
-            ?? 600;
-
-        if (exportTimeoutSeconds is < 1 or > 86_400)
-        {
-            throw new InvalidOperationException(
-                "DatabaseExport:TimeoutSeconds must be between 1 and 86400.");
-        }
-
         services.AddSingleton<IDatabaseExporter>(provider =>
             new PostgresDatabaseExporter(
                 provider.GetRequiredService<ICommandExecutor>(),
                 provider.GetRequiredService<
                     Microsoft.Extensions.Logging.ILogger<PostgresDatabaseExporter>>(),
-                connectionString,
-                TimeSpan.FromSeconds(exportTimeoutSeconds)));
+                connectionString));
+
+        services.AddSingleton<IDatabaseImporter>(provider =>
+            new PostgresDatabaseImporter(
+                provider.GetRequiredService<ICommandExecutor>(),
+                provider.GetRequiredService<
+                    Microsoft.Extensions.Logging.ILogger<PostgresDatabaseImporter>>(),
+                connectionString));
 
         return services;
     }

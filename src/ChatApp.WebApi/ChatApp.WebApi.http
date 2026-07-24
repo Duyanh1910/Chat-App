@@ -233,6 +233,30 @@ Content-Type: application/json
   ]
 }
 
+### Admin: import a PostgreSQL custom archive
+POST {{baseUrl}}/api/database/import
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=ChatAppImportBoundary
+
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="File"; filename="chatapp-entire.dump"
+Content-Type: application/octet-stream
+
+< ../../bruno/Database/chatapp-entire.dump
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="WipeBeforeImport"
+
+false
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="IgnoreError"
+
+false
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="RunMigrationAfterImport"
+
+false
+--ChatAppImportBoundary--
+
 ### Admin Razor UI (open in a browser after logging in with a system Admin account)
 # {{baseUrl}}/admin
 # {{baseUrl}}/admin/audit-logs
