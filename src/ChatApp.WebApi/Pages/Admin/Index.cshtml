@@ -1,0 +1,127 @@
+@page "/admin"
+@model ChatApp.WebApi.Pages.Admin.IndexModel
+@using Microsoft.Extensions.Diagnostics.HealthChecks
+@{
+    ViewData["Title"] = "Dashboard";
+    var healthStatus = Model.HealthReport?.Status ?? HealthStatus.Unhealthy;
+    var healthStatusClass = healthStatus.ToString().ToLowerInvariant();
+}
+
+<section class="page-heading dashboard-heading">
+    <div>
+        <p class="eyebrow">Quản trị hệ thống</p>
+        <h1>Dashboard</h1>
+        <p>Theo dõi tình trạng dịch vụ và truy cập nhanh các công cụ quản trị ChatApp.</p>
+    </div>
+    <span class="status-badge status-@healthStatusClass">
+        <span class="status-dot" aria-hidden="true"></span>
+        Hệ thống @healthStatus.ToString().ToLowerInvariant()
+    </span>
+</section>
+
+<section class="dashboard-stats" aria-label="Tổng quan hệ thống">
+    <article class="overview-card">
+        <span>Overall health</span>
+        <strong>@healthStatus</strong>
+        <small>Cập nhật @Model.CheckedAt.ToString("HH:mm:ss 'UTC'")</small>
+    </article>
+    <article class="overview-card">
+        <span>Registered checks</span>
+        <strong>@(Model.HealthReport?.Entries.Count ?? 0)</strong>
+        <small>Các dependency đang được giám sát</small>
+    </article>
+    <article class="overview-card">
+        <span>Environment</span>
+        <strong>@Model.EnvironmentName</strong>
+        <small>ASP.NET Core hosting environment</small>
+    </article>
+    <article class="overview-card">
+        <span>Runtime</span>
+        <strong>@Model.FrameworkDescription</strong>
+        <small>Runtime hiện dùng bởi Web API</small>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <section class="panel dashboard-panel" aria-labelledby="health-heading">
+        <div class="panel-heading">
+            <div>
+                <h2 id="health-heading">Health checks</h2>
+                <p>Kiểm tra trực tiếp các dependency quan trọng của ứng dụng.</p>
+            </div>
+            <a class="button button-ghost"
+               href="/health"
+               target="_blank"
+               rel="noopener">Mở endpoint</a>
+        </div>
+
+        @if (Model.HealthReport is null || Model.HealthReport.Entries.Count == 0)
+        {
+            <div class="empty-state">
+                <h3>Chưa đăng ký health check</h3>
+                <p>Không có dependency nào để hiển thị.</p>
+            </div>
+        }
+        else
+        {
+            <div class="health-list">
+                @foreach (var entry in Model.HealthReport.Entries)
+                {
+                    var entryStatusClass =
+                        entry.Value.Status.ToString().ToLowerInvariant();
+                    <article class="health-row">
+                        <div class="health-name">
+                            <span class="health-icon" aria-hidden="true">HC</span>
+                            <div>
+                                <strong>@entry.Key</strong>
+                                <small>@(entry.Value.Description ?? "Không có mô tả.")</small>
+                            </div>
+                        </div>
+                        <div class="health-result">
+                            <span class="status-badge status-@entryStatusClass">
+                                <span class="status-dot" aria-hidden="true"></span>
+                                @entry.Value.Status
+                            </span>
+                            <small>@entry.Value.Duration.TotalMilliseconds.ToString("N0") ms</small>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="panel dashboard-panel" aria-labelledby="tools-heading">
+        <div class="panel-heading">
+            <div>
+                <h2 id="tools-heading">Công cụ quản trị</h2>
+                <p>Các tác vụ dành riêng cho system Admin.</p>
+            </div>
+        </div>
+        <div class="admin-tool-list">
+            <a class="admin-tool-card" href="/admin/database">
+                <span class="tool-icon tool-icon-database" aria-hidden="true">DB</span>
+                <span>
+                    <strong>PostgreSQL Database Manager</strong>
+                    <small>Xem thông tin database và tạo file export.</small>
+                </span>
+                <span class="tool-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="admin-tool-card" href="/admin/audit-logs">
+                <span class="tool-icon tool-icon-audit" aria-hidden="true">AL</span>
+                <span>
+                    <strong>Audit log</strong>
+                    <small>Truy vết thay đổi dữ liệu và người thực hiện.</small>
+                </span>
+                <span class="tool-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="admin-tool-card" href="/chat">
+                <span class="tool-icon tool-icon-chat" aria-hidden="true">CH</span>
+                <span>
+                    <strong>ChatApp</strong>
+                    <small>Quay lại giao diện trò chuyện chính.</small>
+                </span>
+                <span class="tool-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+</div>

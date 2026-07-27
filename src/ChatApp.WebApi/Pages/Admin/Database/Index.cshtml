@@ -1,0 +1,328 @@
+@page "/admin/database"
+@model ChatApp.WebApi.Pages.Admin.Database.IndexModel
+@{
+    ViewData["Title"] = "PostgreSQL Database Manager";
+    var selectedTables = Model.SelectedTables.ToHashSet(StringComparer.Ordinal);
+    var excludedDataTables = Model.ExcludeDataTables.ToHashSet(StringComparer.Ordinal);
+    var isImportTab = Model.ActiveTab == "import";
+}
+
+<section class="page-heading database-manager-heading">
+    <div>
+        <p class="eyebrow">Database tools</p>
+        <h1>PostgreSQL Database Manager</h1>
+        <p>Export, import và quản lý database PostgreSQL của ChatApp.</p>
+    </div>
+    <a class="back-link" href="/admin">← Quay lại Dashboard</a>
+</section>
+
+@if (Model.DatabaseInfo is not null)
+{
+    <section class="database-stats" aria-label="Thông tin database">
+        <article class="stat-card stat-card-database">
+            <span>Database Name</span>
+            <strong class="identifier">@Model.DatabaseInfo.DatabaseName</strong>
+        </article>
+        <article class="stat-card stat-card-size">
+            <span>Database Size</span>
+            <strong>@Model.DatabaseInfo.DatabaseSize</strong>
+        </article>
+        <article class="stat-card stat-card-tables">
+            <span>Total Tables</span>
+            <strong>@Model.DatabaseInfo.TotalTables</strong>
+        </article>
+        <article class="stat-card stat-card-version">
+            <span>PostgreSQL Version</span>
+            <strong>@Model.DatabaseInfo.PgsqlVersion</strong>
+        </article>
+    </section>
+}
+
+<nav class="database-tabs" aria-label="Chức năng quản trị database">
+    <a class="database-tab @(!isImportTab ? "active" : null)"
+       href="?tab=export#export-database"
+       aria-current="@(!isImportTab ? "page" : null)">Export Database</a>
+    <a class="database-tab @(isImportTab ? "active" : null)"
+       href="?tab=import#import-database"
+       aria-current="@(isImportTab ? "page" : null)">Manual Import</a>
+    <span class="database-tab disabled"
+          aria-disabled="true">Remote Import <small>Sắp có</small></span>
+</nav>
+
+@if (!isImportTab)
+{
+    <form method="post"
+          asp-page-handler="Export"
+          id="export-database"
+          class="database-export-form"
+          data-database-export-form>
+        <section class="panel export-panel" aria-labelledby="export-heading">
+            <div class="panel-heading">
+                <div>
+                    <h2 id="export-heading">Export Database</h2>
+                    <p>Tạo PostgreSQL custom archive với đuôi <code>.dump</code>.</p>
+                </div>
+            </div>
+
+            <div class="export-file-row">
+                <div class="field">
+                    <label asp-for="OutputFileName">Output Filename</label>
+                    <input asp-for="OutputFileName"
+                           maxlength="120"
+                           autocomplete="off"
+                           placeholder="chatapp_2026-07-23_16-56-13.dump" />
+                    <span asp-validation-for="OutputFileName"></span>
+                </div>
+                <button class="button button-primary export-button"
+                        type="submit"
+                        data-export-submit>
+                    Export Database
+                </button>
+            </div>
+
+            <fieldset class="export-scope">
+                <legend>Export Options</legend>
+                <div class="export-scope-options">
+                    <label class="radio-inline">
+                        <input asp-for="ExportEntireDatabase"
+                               type="radio"
+                               value="false"
+                               data-export-mode />
+                        <span>Export Selected Tables (.dump)</span>
+                    </label>
+                    <label class="radio-inline">
+                        <input asp-for="ExportEntireDatabase"
+                               type="radio"
+                               value="true"
+                               data-export-mode />
+                        <span>Export Entire Database (.dump)</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div asp-validation-summary="All" class="validation-summary"></div>
+        </section>
+
+        <section class="panel database-tables-panel"
+                 aria-labelledby="database-tables-heading">
+            <div class="panel-heading table-panel-heading">
+                <div>
+                    <h2 id="database-tables-heading">Database Tables</h2>
+                </div>
+                <div class="table-actions" aria-label="Chọn nhanh">
+                    <button type="button"
+                            class="button button-ghost"
+                            data-select-all>Chọn tất cả</button>
+                    <button type="button"
+                            class="button button-ghost"
+                            data-clear-selection>Bỏ chọn</button>
+                    <button type="button"
+                            class="button button-ghost"
+                            data-clear-excludes>Xuất dữ liệu tất cả</button>
+                </div>
+            </div>
+
+            @if (Model.Tables.Count == 0)
+            {
+                <div class="empty-state">
+                    <h3>Không có bảng để export</h3>
+                    <p>Database hiện không có bảng trong schema public.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="database-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">
+                                <input class="table-checkbox"
+                                       type="checkbox"
+                                       aria-label="Chọn tất cả bảng"
+                                       data-toggle-all />
+                            </th>
+                            <th scope="col">Table Name</th>
+                            <th scope="col">Exclude Data</th>
+                            <th scope="col">Size</th>
+                            <th scope="col">Columns</th>
+                            <th scope="col">Keys</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var table in Model.Tables)
+                        {
+                            var isSelected = Model.ExportEntireDatabase ||
+                                selectedTables.Contains(table.TableName);
+                            var isDataExcluded =
+                                excludedDataTables.Contains(table.TableName);
+                            <tr data-table-row>
+                                <td>
+                                    <input class="table-checkbox"
+                                           type="checkbox"
+                                           name="SelectedTables"
+                                           value="@table.TableName"
+                                           checked="@isSelected"
+                                           disabled="@Model.ExportEntireDatabase"
+                                           aria-label="Export bảng @table.TableName"
+                                           data-export-table />
+                                </td>
+                                <td>
+                                    <strong class="identifier">@table.TableName</strong>
+                                </td>
+                                <td>
+                                    <input class="table-checkbox"
+                                           type="checkbox"
+                                           name="ExcludeDataTables"
+                                           value="@table.TableName"
+                                           checked="@isDataExcluded"
+                                           disabled="@(!isSelected)"
+                                           aria-label="Không xuất dữ liệu bảng @table.TableName"
+                                           data-exclude-data />
+                                </td>
+                                <td class="nowrap">@table.Size</td>
+                                <td>@table.Columns</td>
+                                <td>@table.Keys</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </form>
+}
+else
+{
+    <form method="post"
+          enctype="multipart/form-data"
+          asp-page-handler="Import"
+          id="import-database"
+          class="database-import-form"
+          data-database-import-form>
+        <section class="panel import-panel" aria-labelledby="import-heading">
+            <div class="panel-heading">
+                <div>
+                    <h2 id="import-heading">Manual Import</h2>
+                    <p>Khôi phục database từ PostgreSQL custom archive <code>.dump</code>.</p>
+                </div>
+            </div>
+
+            <div class="import-body">
+                <div class="field">
+                    <label asp-for="ImportFile">Database dump</label>
+                    <input asp-for="ImportFile"
+                           type="file"
+                           accept=".dump,application/octet-stream"
+                           required />
+                    <span asp-validation-for="ImportFile"></span>
+                </div>
+
+                <fieldset class="import-options">
+                    <legend>Import Options</legend>
+                    <label class="checkbox-option">
+                        <input asp-for="WipeBeforeImport" />
+                        <span>
+                            <strong>Wipe before import</strong>
+                            <small>Xóa các object hiện có trước khi restore.</small>
+                        </span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input asp-for="IgnoreImportErrors" />
+                        <span>
+                            <strong>Ignore restore errors</strong>
+                            <small>Tiếp tục chạy khi <code>pg_restore</code> gặp lỗi.</small>
+                        </span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input asp-for="RunMigrationAfterImport" />
+                        <span>
+                            <strong>Run migrations after import</strong>
+                            <small>Áp dụng các EF Core migration còn thiếu sau khi restore.</small>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <div class="import-warning" role="alert">
+                    Import có thể thay đổi hoặc xóa dữ liệu hiện tại. Hãy chắc chắn file
+                    backup thuộc nguồn tin cậy.
+                </div>
+
+                <label class="import-confirmation">
+                    <input type="checkbox" required />
+                    <span>Tôi hiểu thao tác này sẽ thay đổi database hiện tại.</span>
+                </label>
+
+                <div asp-validation-summary="All" class="validation-summary"></div>
+
+                <button class="button button-primary import-button"
+                        type="submit"
+                        data-import-submit>
+                    Import Database
+                </button>
+            </div>
+        </section>
+    </form>
+}
+
+@if (Model.ImportResult is not null || Model.ImportError is not null)
+{
+    <dialog class="import-result-dialog"
+            data-import-result-dialog
+            aria-labelledby="import-result-title">
+        <div class="dialog-heading">
+            @if (Model.ImportResult is not null)
+            {
+                <h2 id="import-result-title">Import thành công</h2>
+            }
+            else
+            {
+                <h2 id="import-result-title">Import thất bại</h2>
+            }
+        </div>
+        <div class="dialog-body">
+            @if (Model.ImportResult is not null)
+            {
+                <p>Database đã được khôi phục thành công.</p>
+                <dl>
+                    <div>
+                        <dt>Database</dt>
+                        <dd class="identifier">@Model.ImportResult.DatabaseName</dd>
+                    </div>
+                    <div>
+                        <dt>File</dt>
+                        <dd class="breakable">@Model.ImportResult.FileName</dd>
+                    </div>
+                    <div>
+                        <dt>Kích thước</dt>
+                        <dd>@Model.ImportResult.FileSize.ToString("N0") bytes</dd>
+                    </div>
+                    <div>
+                        <dt>Thời gian</dt>
+                        <dd>@Model.ImportResult.Duration.TotalSeconds.ToString("N2") giây</dd>
+                    </div>
+                    <div>
+                        <dt>Imported at</dt>
+                        <dd>@Model.ImportResult.ImportedAt.ToString("u")</dd>
+                    </div>
+                </dl>
+            }
+            else
+            {
+                <p>@Model.ImportError</p>
+                @if (!string.IsNullOrWhiteSpace(Model.ImportDiagnostic))
+                {
+                    <pre aria-label="Log lỗi import"><code>@Model.ImportDiagnostic</code></pre>
+                }
+            }
+        </div>
+        <form method="dialog" class="dialog-actions">
+            <button class="button button-primary" type="submit" autofocus>Đóng</button>
+        </form>
+    </dialog>
+}
+
+@section Scripts
+{
+    <script src="~/js/database-export.js" asp-append-version="true"></script>
+    <script src="~/js/database-import.js" asp-append-version="true"></script>
+}

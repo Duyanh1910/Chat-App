@@ -2,6 +2,7 @@ using ChatApp.Application.Common.Interfaces;
 using ChatApp.Domain.Common;
 using ChatApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace ChatApp.Infrastructure.Persistence;
 

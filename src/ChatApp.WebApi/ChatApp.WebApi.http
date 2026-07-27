@@ -196,9 +196,72 @@ GET {{baseUrl}}/api/audit-logs?userId={{participantId}}&username=an&eventType=Mo
 ### Admin: get full audit log details including the actor username
 GET {{baseUrl}}/api/audit-logs/{{auditLogId}}
 
+### Admin: get database information
+GET {{baseUrl}}/api/database
+
+### Admin: list public database tables and their field/key counts
+GET {{baseUrl}}/api/database/tables
+
+### Admin: export the entire database, retaining audit_logs schema without rows
+POST {{baseUrl}}/api/database/export
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "exportEntireDatabase": true,
+  "outputFileName": "chatapp-entire.dump",
+  "tables": [],
+  "excludeDataTables": [
+    "audit_logs"
+  ]
+}
+
+### Admin: export selected tables, retaining messages schema without rows
+POST {{baseUrl}}/api/database/export
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: application/json
+
+{
+  "exportEntireDatabase": false,
+  "outputFileName": "chatapp-selected.dump",
+  "tables": [
+    "users",
+    "messages"
+  ],
+  "excludeDataTables": [
+    "messages"
+  ]
+}
+
+### Admin: import a PostgreSQL custom archive
+POST {{baseUrl}}/api/database/import
+X-CSRF-TOKEN: {{csrfToken}}
+Content-Type: multipart/form-data; boundary=ChatAppImportBoundary
+
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="File"; filename="chatapp-entire.dump"
+Content-Type: application/octet-stream
+
+< ../../bruno/Database/chatapp-entire.dump
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="WipeBeforeImport"
+
+false
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="IgnoreError"
+
+false
+--ChatAppImportBoundary
+Content-Disposition: form-data; name="RunMigrationAfterImport"
+
+false
+--ChatAppImportBoundary--
+
 ### Admin Razor UI (open in a browser after logging in with a system Admin account)
+# {{baseUrl}}/admin
 # {{baseUrl}}/admin/audit-logs
 # {{baseUrl}}/admin/audit-logs/{{auditLogId}}
+# {{baseUrl}}/admin/database
 
 ### Logout and revoke the current session
 POST {{baseUrl}}/api/auth/logout
